@@ -2,7 +2,7 @@
 
 A vibrant, interactive 3D tribute website dedicated to **Nikola Tesla** (1856–1943), built with **HTML5**, **CSS3**, and **Vanilla JavaScript** for the **Oasis Infobyte (OIBSIP)** Web Development & Designing Internship (**Level 2 — Task 2**).
 
-> *"One visionary, alternating current, and the blueprint of our modern electric age."*
+> _"One visionary, alternating current, and the blueprint of our modern electric age."_
 
 ---
 
@@ -17,9 +17,9 @@ A vibrant, interactive 3D tribute website dedicated to **Nikola Tesla** (1856–
 - **5 Distinct Light Editorial Pages:**
   - **01. Cover (`#FFFDF7`):** Warm ivory hero with floating pastel accents, gradient headline, and a 3D mouse-tilt studio portrait.
   - **02. Biography (`#EEF6FF`):** Soft sky-blue page featuring a **scroll-driven 3D center-to-side image slide** paired with four original biography cards.
-  - **03. Inventions (`#FFF7ED`):** Warm sunset-peach showcase of four 3D hover-tilt invention cards (*Alternating Current*, *The Tesla Coil*, *AC Induction Motor*, *Wireless Energy & Wardenclyffe*).
+  - **03. Inventions (`#FFF7ED`):** Warm sunset-peach showcase of four 3D hover-tilt invention cards (_Alternating Current_, _The Tesla Coil_, _AC Induction Motor_, _Wireless Energy & Wardenclyffe_).
   - **04. Timeline (`#ECFDF5`):** Fresh mint chronology covering seven key milestones (`1856`–`1943`).
-  - **05. Legacy & Quote (`#F5F3FF`):** Soft lavender closing page with the verified 1927 *Politika* quotation, legacy editorial, and credits footer.
+  - **05. Legacy & Quote (`#F5F3FF`):** Soft lavender closing page with the verified 1927 _Politika_ quotation, legacy editorial, and credits footer.
 - **Interactive Card Detail Modal:** Clicking any Biography, Invention, or Timeline card opens a 3D detail modal with a fixed top image and a scrollable text body.
 - **Sticky Navigation & Floating Page Pager:** Top navigation bar with active page highlighting, colorful scroll progress bar, floating `01 / 05` Prev/Next page switcher, and a slide-in mobile drawer (closes on outside click or `Escape`).
 - **Responsive Mobile Layout:** Optimized for `1440px`, `1024px`, `768px`, `375px`, and `320px` viewports, including a 2-column card grid on mobile and `prefers-reduced-motion` support.
@@ -73,16 +73,8 @@ All photographs are in the **Public Domain** via **Wikimedia Commons**:
 - **Induction Motor (`induction-motor.jpg`):** Historical diagram/apparatus of Tesla's induction motor (`File:Tesla's_induction_motor.jpg`).
 - **Wireless Energy (`wardenclyffe-1904.jpg`):** Wardenclyffe Tower (Tesla Broadcast Tower), c. 1904 (`File:Tesla_Broadcast_Tower_1904.jpeg`).
 
-**Quote Reference:** Interview with Dragislav L. Petković, *"A Visit to Nikola Tesla"*, *Politika* (April 1927).
+**Quote Reference:** Interview with Dragislav L. Petković, _"A Visit to Nikola Tesla"_, _Politika_ (April 1927).
 
----
-
-## 📸 Screenshots
-
-- **Desktop (1440px):** *Add desktop screenshot here after local capture.*
-- **Mobile (375px):** *Add mobile screenshot here after local capture.*
-
----
 
 ## 🎓 Internship Information
 
