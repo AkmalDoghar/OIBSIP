@@ -701,42 +701,88 @@ body {
 /* Mobile */
 
 @media (max-width: 480px) {
-  .calculator-controls {
-    gap: 5px;
+  .app-container {
+    padding: 6px 10px;
   }
 
-  .mode-btn {
-    padding: 8px 10px;
-    font-size: 10px;
+  .calculator {
+    padding: 10px 12px;
+    border-radius: 18px;
   }
 
-  .history-btn {
-    font-size: 10px;
-    padding: 8px;
+  .calculator-header {
+    margin-bottom: 7px;
+    padding-bottom: 6px;
   }
 
-  .scientific-grid {
-    gap: 6px;
-  }
-
-  .keypad {
-    gap: 7px;
-  }
-
-  .calc-btn {
-    min-height: 53px;
+  .brand-icon {
+    width: 30px;
+    height: 30px;
     font-size: 16px;
-    border-radius: 10px;
   }
 
-  .calc-btn.scientific {
-    min-height: 43px;
-    font-size: 11px;
+  .brand h1 {
+    font-size: 16px;
+  }
+
+  .brand p {
+    font-size: 7px;
+  }
+
+  .system-status {
+    font-size: 7.5px;
+    padding: 4px 8px;
+  }
+
+  .calculator-controls {
+    gap: 4px;
+    margin-bottom: 7px;
+  }
+
+  .mode-btn,
+  .history-btn,
+  .sci-toggle-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
   }
 
   .display-panel {
-    min-height: 130px;
-    padding: 15px;
+    min-height: 70px;
+    padding: 8px 12px;
+    margin-bottom: 7px;
+  }
+
+  .scientific-wrapper {
+    margin-bottom: 7px;
+  }
+
+  .scientific-grid {
+    gap: 5px;
+  }
+
+  .keypad {
+    gap: 6px;
+  }
+
+  .calc-btn {
+    min-height: 38px;
+    font-size: 15px;
+    border-radius: 9px;
+  }
+
+  .calc-btn.scientific {
+    min-height: 30px;
+    font-size: 11px;
+  }
+
+  .calc-btn.operator,
+  .calc-btn.equals {
+    font-size: 18px;
+  }
+
+  .calculator-footer {
+    margin-top: 7px;
+    font-size: 7.5px;
   }
 }
 
