@@ -77,12 +77,6 @@ All photographs are in the **Public Domain** via **Wikimedia Commons**:
 
 ---
 
-## 📸 Screenshots
-
-- **Desktop (1440px):** *Add desktop screenshot here after local capture.*
-- **Mobile (375px):** *Add mobile screenshot here after local capture.*
-
----
 
 ## 🎓 Internship Information
 
