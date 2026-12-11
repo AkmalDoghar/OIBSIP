@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Nikola Tesla — The Mind That Lit the World. A vibrant, interactive 3D tribute page."
+  >
+  <title>Nikola Tesla — The Mind That Lit the World</title>
+
+  <!-- Google Fonts: Playfair Display (Serif) & Plus Jakarta Sans (Sans-Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- Top Colorful Progress Bar -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="siteHeader">
+    <nav class="navbar container" aria-label="Page navigation">
+      <a href="#page-1" class="brand-logo" aria-label="Nikola Tesla Home">
+        <span class="brand-badge" aria-hidden="true">⚡</span>
+        <span>NIKOLA <strong>TESLA</strong></span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+
+      <ul class="nav-links" id="navMenu">
+        <li><a href="#page-1" class="nav-link active">01. Cover</a></li>
+        <li><a href="#page-2" class="nav-link">02. Biography</a></li>
+        <li><a href="#page-3" class="nav-link">03. Inventions</a></li>
+        <li><a href="#page-4" class="nav-link">04. Timeline</a></li>
+        <li><a href="#page-5" class="nav-link">05. Legacy</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Floating Page Indicator & Controls -->
+  <aside class="page-pager" aria-label="Page switcher">
+    <button type="button" class="pager-btn" id="prevPageBtn" aria-label="Previous page">↑</button>
+    <span class="pager-counter" id="pagerCounter">01 / 05</span>
+    <button type="button" class="pager-btn" id="nextPageBtn" aria-label="Next page">↓</button>
+  </aside>
+
+  <main class="pages-wrapper">
+
+    <!-- PAGE 1: COLORFUL 3D COVER -->
+    <section class="page page-cover" id="page-1" data-page="1">
+      <div class="cover-blobs" aria-hidden="true">
+        <span class="blob blob-blue"></span>
+        <span class="blob blob-amber"></span>
+        <span class="blob blob-coral"></span>
+      </div>
+
+      <div class="container cover-grid">
+        <div class="cover-content">
+          <span class="pill-badge">THE LEGACY OF AN INVENTOR &bull; 1856–1943</span>
+          <h1>Nikola Tesla:<br><span>The Mind That Lit the World</span></h1>
+          <p class="cover-tagline">
+            One visionary, alternating current, and the blueprint of our modern electric age.
+          </p>
+          <div class="cover-actions">
+            <a href="#page-2" class="btn-primary">
+              <span>Explore His Story</span>
+              <span class="btn-icon" aria-hidden="true">→</span>
+            </a>
+            <a href="#page-3" class="btn-outline">View 3D Inventions</a>
+          </div>
+        </div>
+
+        <figure class="cover-portrait-wrap">
+          <div class="tilt-card-3d" data-tilt>
+            <img
+              src="assets/images/tesla-portrait-1890.jpg"
+              alt="Historical studio portrait of Nikola Tesla taken by Napoleon Sarony around 1890"
+              width="600"
+              height="760"
+            >
+            <div class="portrait-chip">c. 1890 &bull; New York</div>
+          </div>
+          <figcaption class="portrait-caption">
+            Portrait by Napoleon Sarony (Public Domain, Wikimedia Commons)
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PAGE 2: 3D SCROLL-SLIDE BIOGRAPHY -->
+    <section class="page page-bio" id="page-2" data-page="2">
+      <div class="container">
+        <div class="page-header">
+          <span class="page-kicker kicker-blue">PAGE 02 — BIOGRAPHY</span>
+          <h2>The Man Behind the Spark</h2>
+          <p class="page-lead">Scroll to watch the laboratory portrait slide into place beside his story.</p>
+        </div>
+
+        <div class="scroll-stage" id="scrollStage">
+          <!-- Center-to-Left 3D Sliding Image -->
+          <div class="stage-visual" id="stageVisual">
+            <figure class="stage-card-3d">
+              <img
+                src="assets/images/tesla-coil-1899.jpg"
+                alt="Nikola Tesla seated beside his high-voltage magnifying transmitter in Colorado Springs, 1899"
+                width="800"
+                height="600"
+              >
+              <figcaption>Colorado Springs Laboratory, 1899 — High-Voltage Resonance</figcaption>
+            </figure>
+          </div>
+
+          <!-- Sliding Text Content -->
+          <article class="stage-text" id="stageText">
+            <div class="bio-card">
+              <h3>1. Early Curiosity in Smiljan</h3>
+              <p>
+                Born on July 10, 1856, in the village of Smiljan in the Austrian Empire (now Croatia), Nikola Tesla showed an extraordinary memory and a deep curiosity about electricity from childhood. Inspired by his mother’s inventive household tools and physics experiments at school, he studied engineering at the Austrian Polytechnic in Graz and later attended lectures in Prague, training himself to visualize entire machines in his mind before building them.
+              </p>
+            </div>
+
+            <div class="bio-card">
+              <h3>2. From Budapest &amp; Paris to New York</h3>
+              <p>
+                Tesla’s early career took him from telegraphy engineering in Budapest—where he conceived the rotating magnetic field—to the Continental Edison Company in Paris, repairing and improving lighting systems. Determined to bring his alternating-current (AC) ideas to life, he emigrated to the United States in 1884, arriving in New York City with a letter of recommendation and an unshakable belief in polyphase power.
+              </p>
+            </div>
+
+            <div class="bio-card">
+              <h3>3. Triumph of Alternating Current</h3>
+              <p>
+                After leaving Thomas Edison’s company, Tesla opened his own laboratory and patented his groundbreaking AC induction motor and polyphase distribution system in 1887–1888. Partnering with George Westinghouse, his AC architecture won the "War of the Currents," illuminating the 1893 Chicago World’s Fair and harnessing the power of Niagara Falls to energize entire cities.
+              </p>
+            </div>
+
+            <div class="bio-card">
+              <h3>4. A Vision Ahead of Its Time</h3>
+              <p>
+                Never content with conventional limits, Tesla invented the high-voltage Tesla coil and pioneered experiments in wireless energy, radio-controlled boats, and resonant circuits in Colorado Springs and at Wardenclyffe. Though many of his boldest wireless ambitions remained unfinished, the power grids, electric motors, and wireless technologies of today carry his enduring imprint.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: 3D INVENTIONS SHOWCASE -->
+    <section class="page page-inventions" id="page-3" data-page="3">
+      <div class="container">
+        <div class="page-header centered">
+          <span class="page-kicker kicker-amber">PAGE 03 — BREAKTHROUGHS</span>
+          <h2>Four Inventions That Changed Humanity</h2>
+          <p class="page-lead">Hover over each 3D card to explore the technology that powered the 20th century.</p>
+        </div>
+
+        <div class="inventions-grid">
+          <article class="inv-card-3d" data-tilt>
+            <div class="inv-media">
+              <img
+                src="assets/images/ac-generator-1893.jpg"
+                alt="Tesla polyphase alternating current 500-horsepower generator at the 1893 Chicago World's Fair"
+                loading="lazy"
+                width="800"
+                height="520"
+              >
+              <span class="inv-badge badge-blue">1887–1893</span>
+            </div>
+            <div class="inv-body">
+              <h3>Alternating Current (AC)</h3>
+              <p>
+                A polyphase power system capable of stepping voltage up for long-distance transmission and down for safe use in homes and factories.
+              </p>
+              <p class="inv-impact">
+                <strong>Impact:</strong> Made continental electrical grids possible worldwide.
+              </p>
+            </div>
+          </article>
+
+          <article class="inv-card-3d" data-tilt>
+            <div class="inv-media">
+              <img
+                src="assets/images/tesla-coil-1899.jpg"
+                alt="Nikola Tesla with his high-voltage magnifying transmitter coil in 1899"
+                loading="lazy"
+                width="800"
+                height="520"
+              >
+              <span class="inv-badge badge-coral">1891</span>
+            </div>
+            <div class="inv-body">
+              <h3>The Tesla Coil</h3>
+              <p>
+                An air-core resonant transformer circuit engineered to produce high-voltage, high-frequency alternating-current discharges.
+              </p>
+              <p class="inv-impact">
+                <strong>Impact:</strong> Catalyzed early radio, wireless telegraphy, and X-ray technology.
+              </p>
+            </div>
+          </article>
+
+          <article class="inv-card-3d" data-tilt>
+            <div class="inv-media">
+              <img
+                src="assets/images/induction-motor.jpg"
+                alt="Historical diagram and apparatus of Nikola Tesla's AC induction motor"
+                loading="lazy"
+                width="800"
+                height="520"
+              >
+              <span class="inv-badge badge-emerald">1887–1888</span>
+            </div>
+            <div class="inv-body">
+              <h3>AC Induction Motor</h3>
+              <p>
+                A brushless motor powered by a rotating magnetic field, eliminating sparking commutators and reducing mechanical wear.
+              </p>
+              <p class="inv-impact">
+                <strong>Impact:</strong> Still powers industrial machinery, appliances, and electric vehicles.
+              </p>
+            </div>
+          </article>
+
+          <article class="inv-card-3d" data-tilt>
+            <div class="inv-media">
+              <img
+                src="assets/images/wardenclyffe-1904.jpg"
+                alt="Nikola Tesla's Wardenclyffe wireless transmission tower on Long Island, 1904"
+                loading="lazy"
+                width="800"
+                height="520"
+              >
+              <span class="inv-badge badge-violet">1899–1904</span>
+            </div>
+            <div class="inv-body">
+              <h3>Wireless Energy &amp; Wardenclyffe</h3>
+              <p>
+                Ambitious resonant transmission experiments aimed at sending electrical power and global signals without physical wires.
+              </p>
+              <p class="inv-impact">
+                <strong>Impact:</strong> Inspired modern wireless charging and global radio networks.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: COLORFUL HISTORICAL TIMELINE -->
+    <section class="page page-timeline" id="page-4" data-page="4">
+      <div class="container">
+        <div class="page-header centered">
+          <span class="page-kicker kicker-emerald">PAGE 04 — TIMELINE</span>
+          <h2>Key Milestones (1856–1943)</h2>
+          <p class="page-lead">A chronological journey through seven defining moments of Tesla’s life.</p>
+        </div>
+
+        <ol class="timeline-track">
+          <li class="tl-item">
+            <span class="tl-year bg-blue">1856</span>
+            <div class="tl-content">
+              <h3>Born in Smiljan</h3>
+              <p>Born July 10 in Smiljan, Austrian Empire (modern-day Croatia).</p>
+            </div>
+          </li>
+
+          <li class="tl-item">
+            <span class="tl-year bg-amber">1884</span>
+            <div class="tl-content">
+              <h3>Arrived in the United States</h3>
+              <p>Emigrated to New York City after engineering work in Budapest and Paris.</p>
+            </div>
+          </li>
+
+          <li class="tl-item">
+            <span class="tl-year bg-coral">1887–1888</span>
+            <div class="tl-content">
+              <h3>Patented AC Motor &amp; Polyphase System</h3>
+              <p>Secured landmark AC patents and partnered with George Westinghouse.</p>
+            </div>
+          </li>
+
+          <li class="tl-item">
+            <span class="tl-year bg-emerald">1891</span>
+            <div class="tl-content">
+              <h3>Invented the Tesla Coil</h3>
+              <p>Developed the resonant high-frequency, high-voltage air-core transformer.</p>
+            </div>
+          </li>
+
+          <li class="tl-item">
+            <span class="tl-year bg-violet">1893</span>
+            <div class="tl-content">
+              <h3>Chicago World’s Fair Demonstrations</h3>
+              <p>Lit the Columbian Exposition with AC power and demonstrated wireless lamps.</p>
+            </div>
+          </li>
+
+          <li class="tl-item">
+            <span class="tl-year bg-blue">1899</span>
+            <div class="tl-content">
+              <h3>Colorado Springs Experiments</h3>
+              <p>Conducted high-voltage resonance and wireless power transmission trials.</p>
+            </div>
+          </li>
+
+          <li class="tl-item">
+            <span class="tl-year bg-coral">1943</span>
+            <div class="tl-content">
+              <h3>Passed Away in New York</h3>
+              <p>Died January 7 in New York City at age 86, leaving a timeless scientific legacy.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- PAGE 5: QUOTE, LEGACY & FOOTER -->
+    <section class="page page-legacy" id="page-5" data-page="5">
+      <div class="container legacy-stack">
+        <!-- Distinct Quote Block -->
+        <div class="quote-banner">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <blockquote>
+            Let the future tell the truth, and evaluate each one according to his work and accomplishments. The present is theirs; the future, for which I really worked, is mine.
+          </blockquote>
+          <cite>
+            — Nikola Tesla, interview with Dragislav L. Petković, <em>Politika</em> (April 1927)
+          </cite>
+        </div>
+
+        <!-- Legacy Editorial -->
+        <div class="legacy-box">
+          <span class="page-kicker kicker-violet">PAGE 05 — ENDURING LEGACY</span>
+          <h2>The Future Still Carries His Spark</h2>
+          <p>
+            Every illuminated city, electric motor, and wireless signal today builds upon the principles Nikola Tesla championed. His polyphase alternating-current system remains the universal foundation of global power grids, and the SI unit of magnetic flux density—the <strong>tesla (T)</strong>—honors his name forever.
+          </p>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <p class="footer-title">Nikola Tesla — The Mind That Lit the World</p>
+          <p class="footer-meta">
+            Created by <strong>Muhammad Akmal</strong> &bull; <strong>Oasis Infobyte Internship</strong> &bull; Level 2 | Task 2
+          </p>
+          <p class="footer-credits">
+            Public Domain Historical Images via Wikimedia Commons: Napoleon Sarony (1890), Chicago Exposition AC Generator (1893), Dickenson V. Alley / Wellcome Collection (1899), Tesla Induction Motor Diagram, Wardenclyffe Tower (1904).
+          </p>
+        </div>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- Interactive Card Detail Modal -->
+  <div
+    class="detail-modal-overlay"
+    id="detailModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    hidden
+  >
+    <div class="detail-modal-box">
+      <button type="button" class="modal-close-btn" id="modalCloseBtn" aria-label="Close details">✕</button>
+      <div class="modal-media" id="modalMedia" hidden>
+        <img id="modalImage" src="" alt="">
+      </div>
+      <div class="modal-content">
+        <span class="modal-badge" id="modalBadge"></span>
+        <h3 id="modalTitle"></h3>
+        <p class="modal-desc" id="modalDesc"></p>
+        <p class="modal-extra" id="modalExtra" hidden></p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
