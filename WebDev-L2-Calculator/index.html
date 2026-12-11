@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="description"
+      content="NEBULA X - A futuristic scientific calculator."
+    />
+
+    <title>NEBULA X | Scientific Calculator</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- JavaScript -->
+    <script src="script.js" defer></script>
+  </head>
+
+  <body>
+    <!-- Animated 3D Infinity Background -->
+    <div class="space-background" aria-hidden="true">
+      <div class="infinity-grid"></div>
+      <div class="infinity-ring ring-one"></div>
+      <div class="infinity-ring ring-two"></div>
+      <div class="glow glow-one"></div>
+      <div class="glow glow-two"></div>
+      <div class="stars"></div>
+    </div>
+
+    <!-- Main application -->
+    <main class="app-container">
+      <section class="calculator">
+        <!-- Header -->
+        <header class="calculator-header">
+          <div class="brand">
+            <div class="brand-icon" aria-hidden="true">✦</div>
+
+            <div class="brand-text">
+              <h1>NEBULA <span>X</span></h1>
+              <p>QUANTUM SCIENTIFIC ENGINE</p>
+            </div>
+          </div>
+
+          <div class="header-right">
+            <div class="system-status">
+              <span class="status-dot"></span>
+              ONLINE
+            </div>
+          </div>
+        </header>
+
+        <!-- Calculator Controls -->
+        <div class="calculator-controls">
+          <div class="angle-modes" role="group" aria-label="Angle unit">
+            <button
+              type="button"
+              class="mode-btn active"
+              data-mode="DEG"
+              title="Degrees (e.g. sin(30) = 0.5)"
+            >
+              DEG
+            </button>
+            <button
+              type="button"
+              class="mode-btn"
+              data-mode="RAD"
+              title="Radians (e.g. sin(π/6) = 0.5)"
+            >
+              RAD
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="sci-toggle-btn active"
+            id="sciToggleBtn"
+            aria-pressed="true"
+          >
+            <span class="toggle-icon">◈</span>
+            <span id="sciToggleLabel">Scientific</span>
+          </button>
+
+          <button type="button" class="history-btn" id="historyBtn">
+            ◷ History
+          </button>
+        </div>
+
+        <!-- Display -->
+        <section class="display-panel" aria-label="Calculator display">
+          <div class="expression" id="expression">Ready for calculation</div>
+
+          <div class="result" id="result" aria-live="polite">0</div>
+
+          <div class="display-label">
+            <span id="angleLabel">DEG MODE</span>
+            <span>NEBULA X ENGINE</span>
+          </div>
+        </section>
+
+        <!-- Scientific Functions -->
+        <div class="scientific-wrapper" id="scientificWrapper">
+          <section class="scientific-grid" aria-label="Scientific functions">
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="function"
+              data-value="sin"
+            >
+              sin
+            </button>
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="function"
+              data-value="cos"
+            >
+              cos
+            </button>
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="function"
+              data-value="tan"
+            >
+              tan
+            </button>
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="function"
+              data-value="log"
+            >
+              log
+            </button>
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="function"
+              data-value="ln"
+            >
+              ln
+            </button>
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="function"
+              data-value="sqrt"
+            >
+              √
+            </button>
+
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="function"
+              data-value="square"
+            >
+              x²
+            </button>
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="function"
+              data-value="power"
+            >
+              xʸ
+            </button>
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="constant"
+              data-value="pi"
+            >
+              π
+            </button>
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="constant"
+              data-value="e"
+            >
+              e
+            </button>
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="parenthesis"
+              data-value="("
+            >
+              (
+            </button>
+            <button
+              type="button"
+              class="calc-btn scientific"
+              data-action="parenthesis"
+              data-value=")"
+            >
+              )
+            </button>
+          </section>
+        </div>
+
+        <!-- Main Number Pad (4-column standard alignment) -->
+        <section class="keypad" aria-label="Main keypad">
+          <button type="button" class="calc-btn clear" data-action="clear">
+            C
+          </button>
+          <button
+            type="button"
+            class="calc-btn utility"
+            data-action="backspace"
+            aria-label="Backspace"
+          >
+            ⌫
+          </button>
+          <button type="button" class="calc-btn utility" data-action="percent">
+            %
+          </button>
+          <button
+            type="button"
+            class="calc-btn operator"
+            data-action="operator"
+            data-value="÷"
+          >
+            ÷
+          </button>
+
+          <button
+            type="button"
+            class="calc-btn number"
+            data-action="number"
+            data-value="7"
+          >
+            7
+          </button>
+          <button
+            type="button"
+            class="calc-btn number"
+            data-action="number"
+            data-value="8"
+          >
+            8
+          </button>
+          <button
+            type="button"
+            class="calc-btn number"
+            data-action="number"
+            data-value="9"
+          >
+            9
+          </button>
+          <button
+            type="button"
+            class="calc-btn operator"
+            data-action="operator"
+            data-value="×"
+          >
+            ×
+          </button>
+
+          <button
+            type="button"
+            class="calc-btn number"
+            data-action="number"
+            data-value="4"
+          >
+            4
+          </button>
+          <button
+            type="button"
+            class="calc-btn number"
+            data-action="number"
+            data-value="5"
+          >
+            5
+          </button>
+          <button
+            type="button"
+            class="calc-btn number"
+            data-action="number"
+            data-value="6"
+          >
+            6
+          </button>
+          <button
+            type="button"
+            class="calc-btn operator"
+            data-action="operator"
+            data-value="−"
+          >
+            −
+          </button>
+
+          <button
+            type="button"
+            class="calc-btn number"
+            data-action="number"
+            data-value="1"
+          >
+            1
+          </button>
+          <button
+            type="button"
+            class="calc-btn number"
+            data-action="number"
+            data-value="2"
+          >
+            2
+          </button>
+          <button
+            type="button"
+            class="calc-btn number"
+            data-action="number"
+            data-value="3"
+          >
+            3
+          </button>
+          <button
+            type="button"
+            class="calc-btn operator"
+            data-action="operator"
+            data-value="+"
+          >
+            +
+          </button>
+
+          <button
+            type="button"
+            class="calc-btn number"
+            data-action="number"
+            data-value="0"
+          >
+            0
+          </button>
+          <button type="button" class="calc-btn number" data-action="decimal">
+            .
+          </button>
+          <button
+            type="button"
+            class="calc-btn utility ans-btn"
+            data-action="ans"
+            title="Insert last answer"
+          >
+            Ans
+          </button>
+          <button type="button" class="calc-btn equals" data-action="equals">
+            =
+          </button>
+        </section>
+
+        <footer class="calculator-footer">
+          CALCULATE <span>•</span> EXPLORE <span>•</span> INNOVATE
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>
