@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="TASKFLOW 3D — A modern responsive To-Do Dashboard with custom controls, priority levels, due dates, inline editing, live search, dark/light themes, and localStorage persistence."
+  >
+  <title>TASKFLOW 3D | Modern To-Do Dashboard</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- Animated 3D Ambient Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <span class="ambient-orb orb-one"></span>
+    <span class="ambient-orb orb-two"></span>
+  </div>
+
+  <div class="app-shell container">
+
+    <!-- Top Dashboard Header -->
+    <header class="dashboard-header">
+      <div class="brand">
+        <div class="brand-cube" aria-hidden="true">✓</div>
+        <div>
+          <h1>TASKFLOW <span>3D</span></h1>
+          <p>Organize. Prioritize. Execute.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="progress-pill" aria-label="Task completion progress">
+          <div class="progress-meta">
+            <span>Completion</span>
+            <strong id="completionPercent">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="history-toggle"
+          id="historyToggle"
+          aria-label="Open task history"
+        >
+          <span aria-hidden="true">◷</span>
+          <span class="history-label">History</span>
+        </button>
+
+        <button
+          type="button"
+          class="theme-toggle"
+          id="themeToggle"
+          aria-label="Switch to light theme"
+          aria-pressed="false"
+        >
+          <span class="theme-icon" id="themeIcon" aria-hidden="true">☀</span>
+          <span class="theme-label" id="themeLabel">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3D Summary Stat Cards -->
+    <section class="stats-grid" aria-label="Task statistics">
+      <article class="stat-card" data-tilt>
+        <span class="stat-label">Total Tasks</span>
+        <strong class="stat-value" id="statTotal">0</strong>
+      </article>
+      <article class="stat-card stat-pending" data-tilt>
+        <span class="stat-label">Pending</span>
+        <strong class="stat-value" id="statPending">0</strong>
+      </article>
+      <article class="stat-card stat-completed" data-tilt>
+        <span class="stat-label">Completed</span>
+        <strong class="stat-value" id="statCompleted">0</strong>
+      </article>
+      <article class="stat-card stat-high" data-tilt>
+        <span class="stat-label">High Priority</span>
+        <strong class="stat-value" id="statHigh">0</strong>
+      </article>
+    </section>
+
+    <!-- Add Task Composer (Integrated Large Input + Inside Button + Custom Controls) -->
+    <section class="composer-card" aria-label="Add new task">
+      <form class="task-form" id="taskForm" novalidate>
+        <div class="input-capsule">
+          <label class="sr-only" for="taskInput">Task description</label>
+          <textarea
+            id="taskInput"
+            class="task-input"
+            rows="2"
+            placeholder="Write your task here... (Press Enter for a new line)"
+            maxlength="400"
+            required
+          ></textarea>
+          <button type="submit" class="btn-add-inside" id="addTaskBtn" disabled>
+            <span class="btn-plus" aria-hidden="true">+</span>
+            <span>Add Task</span>
+          </button>
+        </div>
+
+        <div class="form-meta-row">
+          <!-- Custom Priority Dropdown -->
+          <div class="field-group">
+            <span class="field-label">Priority</span>
+            <div class="custom-select" id="priorityDropdown" data-value="medium">
+              <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="select-value">
+                  <span class="dot-indicator dot-medium"></span>
+                  <span>Medium</span>
+                </span>
+                <span class="chevron" aria-hidden="true">▾</span>
+              </button>
+              <ul class="custom-select-menu" role="listbox">
+                <li role="option" data-value="high"><span class="dot-indicator dot-high"></span>High</li>
+                <li role="option" data-value="medium" class="selected"><span class="dot-indicator dot-medium"></span>Medium</li>
+                <li role="option" data-value="low"><span class="dot-indicator dot-low"></span>Low</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Custom 3D Date Picker -->
+          <div class="field-group">
+            <span class="field-label">Due Date</span>
+            <div class="custom-date" id="customDatePicker" data-value="">
+              <button type="button" class="custom-date-trigger" id="dateTrigger" aria-haspopup="dialog" aria-expanded="false">
+                <svg class="cal-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span id="dateDisplayText">Pick date</span>
+              </button>
+              <div class="date-popover" id="datePopover" role="dialog" aria-label="Choose due date" hidden>
+                <div class="date-popover-head">
+                  <button type="button" class="cal-nav-btn" id="calPrevMonth" aria-label="Previous month">‹</button>
+                  <strong id="calMonthLabel"></strong>
+                  <button type="button" class="cal-nav-btn" id="calNextMonth" aria-label="Next month">›</button>
+                </div>
+                <div class="cal-weekdays" aria-hidden="true">
+                  <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                </div>
+                <div class="cal-days-grid" id="calDaysGrid"></div>
+                <div class="date-popover-foot">
+                  <button type="button" class="cal-foot-btn" id="calTodayBtn">Today</button>
+                  <button type="button" class="cal-foot-btn clear" id="calClearBtn">Clear</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Category Dropdown -->
+          <div class="field-group">
+            <span class="field-label">Category</span>
+            <div class="custom-select" id="categoryDropdown" data-value="Work">
+              <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="select-value"><span>Work</span></span>
+                <span class="chevron" aria-hidden="true">▾</span>
+              </button>
+              <ul class="custom-select-menu" role="listbox">
+                <li role="option" data-value="Work" class="selected">Work</li>
+                <li role="option" data-value="Study">Study</li>
+                <li role="option" data-value="Personal">Personal</li>
+                <li role="option" data-value="Dev">Dev</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Search & Filter Toolbar -->
+    <section class="toolbar-card" aria-label="Search and filter tasks">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <label class="sr-only" for="searchInput">Search tasks</label>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search tasks by title or category..."
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="filter-controls">
+        <div class="filter-pills" role="group" aria-label="Filter by priority">
+          <button type="button" class="filter-pill active" data-priority="all">All</button>
+          <button type="button" class="filter-pill" data-priority="high">High</button>
+          <button type="button" class="filter-pill" data-priority="medium">Medium</button>
+          <button type="button" class="filter-pill" data-priority="low">Low</button>
+        </div>
+
+        <div class="toolbar-selects">
+          <!-- Custom List Visibility Dropdown -->
+          <div class="custom-select" id="statusDropdown" data-value="all">
+            <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="select-value"><span>Both Lists</span></span>
+              <span class="chevron" aria-hidden="true">▾</span>
+            </button>
+            <ul class="custom-select-menu" role="listbox">
+              <li role="option" data-value="all" class="selected">Both Lists</li>
+              <li role="option" data-value="pending">Pending Only</li>
+              <li role="option" data-value="completed">Completed Only</li>
+            </ul>
+          </div>
+
+          <!-- Custom Sort Dropdown -->
+          <div class="custom-select" id="sortDropdown" data-value="newest">
+            <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="select-value"><span>Newest First</span></span>
+              <span class="chevron" aria-hidden="true">▾</span>
+            </button>
+            <ul class="custom-select-menu" role="listbox">
+              <li role="option" data-value="newest" class="selected">Newest First</li>
+              <li role="option" data-value="priority">Priority</li>
+              <li role="option" data-value="dueDate">Due Date</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Task Lists Board (Pending & Completed) -->
+    <main class="lists-board" id="listsBoard">
+
+      <!-- Pending Tasks Column -->
+      <section class="list-panel" id="pendingPanel" aria-labelledby="pendingHeading">
+        <header class="list-header">
+          <div class="list-title-wrap">
+            <span class="status-dot dot-pending" aria-hidden="true"></span>
+            <h2 id="pendingHeading">Pending Tasks</h2>
+          </div>
+          <span class="count-badge badge-pending" id="pendingCountLabel">0 pending</span>
+        </header>
+
+        <ul class="task-list" id="pendingList" aria-live="polite"></ul>
+
+        <div class="empty-state" id="pendingEmpty" hidden>
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <h3>All caught up!</h3>
+          <p>No pending tasks match your view. Add a new task above to get started.</p>
+        </div>
+      </section>
+
+      <!-- Completed Tasks Column -->
+      <section class="list-panel" id="completedPanel" aria-labelledby="completedHeading">
+        <header class="list-header">
+          <div class="list-title-wrap">
+            <span class="status-dot dot-completed" aria-hidden="true"></span>
+            <h2 id="completedHeading">Completed Tasks</h2>
+          </div>
+          <div class="list-header-right">
+            <span class="count-badge badge-completed" id="completedCountLabel">0 completed</span>
+            <button
+              type="button"
+              class="btn-clear-completed"
+              id="clearCompletedBtn"
+              title="Remove all completed tasks"
+              hidden
+            >
+              Clear
+            </button>
+          </div>
+        </header>
+
+        <ul class="task-list" id="completedList" aria-live="polite"></ul>
+
+        <div class="empty-state" id="completedEmpty" hidden>
+          <div class="empty-icon" aria-hidden="true">◈</div>
+          <h3>Nothing completed yet</h3>
+          <p>Check off a pending task and it will appear here with its completion timestamp.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+      <p>
+        <strong>TASKFLOW 3D</strong> &bull; Created by <strong>Muhammad Akmal</strong> &bull; Oasis Infobyte Internship (Level 2 | Task 3)
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- Task Activity History Modal -->
+  <div
+    class="history-overlay"
+    id="historyModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="historyModalTitle"
+    hidden
+  >
+    <div class="history-modal">
+      <div class="history-head">
+        <div>
+          <h2 id="historyModalTitle">Activity History</h2>
+          <p class="history-sub">Recent task additions, completions, edits &amp; deletions</p>
+        </div>
+        <div class="history-head-actions">
+          <button type="button" class="btn-clear-history" id="clearHistoryBtn" hidden>Clear All</button>
+          <button type="button" class="history-close-btn" id="closeHistoryBtn" aria-label="Close history">✕</button>
+        </div>
+      </div>
+
+      <div class="history-tabs" role="tablist" aria-label="Filter history">
+        <button type="button" class="history-tab active" data-history-tab="all" role="tab" aria-selected="true">All Activity</button>
+        <button type="button" class="history-tab" data-history-tab="deleted" role="tab" aria-selected="false">Deleted &amp; Restore</button>
+      </div>
+
+      <ul class="history-list" id="historyList"></ul>
+
+      <div class="empty-state" id="historyEmpty" hidden>
+        <div class="empty-icon" aria-hidden="true">◷</div>
+        <h3>No activity yet</h3>
+        <p>Your task additions, completions, edits, and deletions will appear here.</p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
