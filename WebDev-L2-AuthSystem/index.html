@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="SENTINEL ID — Enterprise-grade client-side authentication with salted SHA-256 encryption, brute-force lockout, and security recovery."
+  >
+  <title>SENTINEL ID | Sign In</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      if (localStorage.getItem("sentinel_session_v1") || sessionStorage.getItem("sentinel_session_v1")) {
+        window.location.replace("dashboard.html");
+      }
+    } catch {}
+  </script>
+  <script src="script.js" defer></script>
+</head>
+<body data-page="login">
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <span class="ambient-orb orb-one"></span>
+    <span class="ambient-orb orb-two"></span>
+  </div>
+
+  <main class="auth-layout container">
+    <!-- Left Executive Showcase -->
+    <section class="auth-showcase" aria-hidden="true">
+      <div class="brand-row">
+        <div class="brand-cube">◈</div>
+        <div>
+          <span class="brand-name">SENTINEL <span>ID</span></span>
+          <span class="brand-tag">ZERO-TRUST IDENTITY VAULT</span>
+        </div>
+      </div>
+
+      <div class="showcase-hero-box">
+        <span class="showcase-eyebrow">NEXT-GEN CLIENT SECURITY</span>
+        <h1 class="showcase-title">
+          Cryptographic Access.<br>
+          <span class="title-gradient">Built for Zero Trust.</span>
+        </h1>
+        <p class="showcase-desc">
+          Protect every session with salted SHA-256 digests, automated brute-force cooldowns, and instant route guards.
+        </p>
+
+        <div class="telemetry-strip">
+          <div class="tele-stat">
+            <strong>256-bit</strong>
+            <span>SHA Digest</span>
+          </div>
+          <div class="tele-stat">
+            <strong>128-bit</strong>
+            <span>Random Salt</span>
+          </div>
+          <div class="tele-stat">
+            <strong>30 min</strong>
+            <span>Auto Timeout</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-stack">
+        <div class="feature-tile">
+          <span class="tile-badge">SHA-256</span>
+          <div>
+            <strong>Zero Plain-Text Credentials</strong>
+            <p>Passwords are salted and hashed locally before touching storage.</p>
+          </div>
+        </div>
+        <!-- <div class="feature-tile">
+          <span class="tile-badge">SHIELD</span>
+          <div>
+            <strong>Brute-Force Lockout Protection</strong>
+            <p>Automatic 30-second cooldown after 5 consecutive failed attempts.</p>
+          </div>
+        </div> -->
+      </div>
+    </section>
+
+    <!-- Right Auth Card -->
+    <section class="auth-card" aria-labelledby="loginHeading">
+      <div class="mobile-brand-bar">
+        <div class="mobile-brand">
+          <div class="brand-cube sm" aria-hidden="true">◈</div>
+          <span class="brand-name">SENTINEL <span>ID</span></span>
+        </div>
+      </div>
+
+      <div class="auth-heading">
+        <span class="step-pill">ENCRYPTED GATEWAY</span>
+        <h2 id="loginHeading">Access Your Workspace</h2>
+        <p>Authenticate with your username or email to unlock your protected session.</p>
+      </div>
+
+      <div class="alert-banner" id="authAlert" role="alert" aria-live="polite" hidden></div>
+
+      <form class="auth-form" id="loginForm" novalidate>
+        <div class="form-field">
+          <label for="loginIdentifier">Username or Email</label>
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="loginIdentifier"
+              name="identifier"
+              placeholder="Enter your username or email"
+              autocomplete="username"
+              required
+            >
+          </div>
+          <p class="field-error" id="loginIdentifierError"></p>
+        </div>
+
+        <div class="form-field">
+          <div class="label-row">
+            <label for="loginPassword">Password</label>
+            <button type="button" class="text-action-btn" id="openRecoveryBtn">Forgot password?</button>
+          </div>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="loginPassword"
+              name="password"
+              placeholder="Enter your vault password"
+              autocomplete="current-password"
+              required
+            >
+            <button
+              type="button"
+              class="eye-toggle"
+              data-toggle-password="loginPassword"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              Show
+            </button>
+          </div>
+          <p class="field-error" id="loginPasswordError"></p>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="rememberSession" checked>
+          <span>Keep session active across browser restarts</span>
+        </label>
+
+        <button type="submit" class="btn-primary" id="loginBtn">
+          <span>Login to Vault</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <footer class="auth-footer">
+        <p>
+          New to Sentinel ID?
+          <a href="register.html" class="auth-link">Create encrypted account</a>
+        </p>
+        <button
+          type="button"
+          class="theme-toggle bottom-pill"
+          id="themeToggle"
+          aria-label="Switch theme"
+          aria-pressed="false"
+        >
+          <span id="themeIcon" aria-hidden="true">☀</span>
+          <span class="theme-label" id="themeLabel">Light</span>
+        </button>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Account Recovery Modal -->
+  <div class="modal-overlay" id="recoveryModal" role="dialog" aria-modal="true" aria-labelledby="recoveryTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="step-pill">ACCOUNT RECOVERY</span>
+          <h3 id="recoveryTitle">Reset Vault Password</h3>
+        </div>
+        <button type="button" class="modal-close" id="closeRecoveryBtn" aria-label="Close recovery modal">✕</button>
+      </div>
+
+      <div class="alert-banner" id="recoveryAlert" role="alert" hidden></div>
+
+      <form class="auth-form" id="recoveryForm" novalidate>
+        <div class="form-field">
+          <label for="recIdentifier">Username or Email</label>
+          <div class="input-wrap">
+            <input type="text" id="recIdentifier" placeholder="Your registered username or email" required>
+          </div>
+        </div>
+
+        <div class="form-field" id="recQuestionWrap" hidden>
+          <label id="recQuestionLabel" for="recAnswer">Security Question</label>
+          <div class="input-wrap">
+            <input type="text" id="recAnswer" placeholder="Enter your security answer" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-field" id="recNewPassWrap" hidden>
+          <label for="recNewPassword">New Password (8+ chars &amp; 1 number)</label>
+          <div class="input-wrap">
+            <input type="password" id="recNewPassword" placeholder="Enter new strong password">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="recoverySubmitBtn">
+          <span>Verify Account</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>

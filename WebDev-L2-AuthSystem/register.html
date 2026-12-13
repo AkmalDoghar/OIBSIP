@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="SENTINEL ID — 3-Step Encrypted Registration with live uniqueness checks, security recovery setup, and SHA-256 hashing."
+  >
+  <title>SENTINEL ID | Create Account</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      if (localStorage.getItem("sentinel_session_v1") || sessionStorage.getItem("sentinel_session_v1")) {
+        window.location.replace("dashboard.html");
+      }
+    } catch {}
+  </script>
+  <script src="script.js" defer></script>
+</head>
+<body data-page="register">
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <span class="ambient-orb orb-one"></span>
+    <span class="ambient-orb orb-two"></span>
+  </div>
+
+  <main class="auth-layout container">
+    <!-- Left Executive Showcase -->
+    <section class="auth-showcase" aria-hidden="true">
+      <div class="brand-row">
+        <div class="brand-cube">◈</div>
+        <div>
+          <span class="brand-name">SENTINEL <span>ID</span></span>
+          <span class="brand-tag">ZERO-TRUST IDENTITY VAULT</span>
+        </div>
+      </div>
+
+      <div class="showcase-hero-box">
+        <span class="showcase-eyebrow">ENCRYPTED ONBOARDING</span>
+        <h1 class="showcase-title">
+          Three Steps to<br>
+          <span class="title-gradient">Verified Identity.</span>
+        </h1>
+        <p class="showcase-desc">
+          Every registration generates an isolated 128-bit cryptographic salt, verifies uniqueness in real time, and configures encrypted recovery protection.
+        </p>
+
+        <div class="telemetry-strip">
+          <div class="tele-stat">
+            <strong>Step 01</strong>
+            <span>Identity Check</span>
+          </div>
+          <div class="tele-stat">
+            <strong>Step 02</strong>
+            <span>Recovery Setup</span>
+          </div>
+          <div class="tele-stat">
+            <strong>Step 03</strong>
+            <span>SHA-256 Lock</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-stack">
+        <div class="feature-tile">
+          <span class="tile-badge">UNIQUE</span>
+          <div>
+            <strong>Live Handle &amp; Email Check</strong>
+            <p>Instant duplicate detection prevents conflicting accounts.</p>
+          </div>
+        </div>
+        <!-- <div class="feature-tile">
+          <span class="tile-badge">SALTED</span>
+          <div>
+            <strong>Per-User Cryptographic Isolation</strong>
+            <p>Credentials and recovery answers are never stored in plain text.</p>
+          </div>
+        </div> -->
+      </div>
+    </section>
+
+    <!-- Right Multi-Step Registration Card -->
+    <section class="auth-card" aria-labelledby="registerHeading">
+      <div class="mobile-brand-bar">
+        <div class="mobile-brand">
+          <div class="brand-cube sm" aria-hidden="true">◈</div>
+          <span class="brand-name">SENTINEL <span>ID</span></span>
+        </div>
+      </div>
+
+      <!-- 3-Step Indicator -->
+      <div class="stepper" aria-label="Registration progress">
+        <div class="step-node active" data-step-node="1">
+          <span class="step-num">1</span>
+          <span class="step-txt">Identity</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-node" data-step-node="2">
+          <span class="step-num">2</span>
+          <span class="step-txt">Recovery</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-node" data-step-node="3">
+          <span class="step-num">3</span>
+          <span class="step-txt">Security</span>
+        </div>
+      </div>
+
+      <div class="auth-heading">
+        <h2 id="registerHeading">Create Your Vault</h2>
+        <p id="stepSubtitle">Step 1 of 3 — Set your display name and unique username.</p>
+      </div>
+
+      <div class="alert-banner" id="authAlert" role="alert" aria-live="polite" hidden></div>
+
+      <form class="auth-form" id="registerForm" novalidate>
+
+        <!-- STEP 1: IDENTITY -->
+        <div class="form-step active" data-step="1">
+          <div class="form-field">
+            <label for="regFullName">Full Name</label>
+            <div class="input-wrap">
+              <input
+                type="text"
+                id="regFullName"
+                name="fullName"
+                placeholder="e.g. Muhammad Akmal"
+                autocomplete="name"
+                required
+              >
+            </div>
+            <p class="field-error" id="regFullNameError"></p>
+          </div>
+
+          <div class="form-field">
+            <label for="regUsername">Username</label>
+            <div class="input-wrap">
+              <input
+                type="text"
+                id="regUsername"
+                name="username"
+                placeholder="e.g. akmal_dev"
+                autocomplete="username"
+                required
+              >
+            </div>
+            <p class="field-status" id="usernameLiveStatus"></p>
+            <p class="field-error" id="regUsernameError"></p>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn-primary" id="step1NextBtn">
+              <span>Continue to Recovery</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: EMAIL & SECURITY QUESTION -->
+        <div class="form-step" data-step="2" hidden>
+          <div class="form-field">
+            <label for="regEmail">Email Address</label>
+            <div class="input-wrap">
+              <input
+                type="email"
+                id="regEmail"
+                name="email"
+                placeholder="e.g. akmal@example.com"
+                autocomplete="email"
+                required
+              >
+            </div>
+            <p class="field-status" id="emailLiveStatus"></p>
+            <p class="field-error" id="regEmailError"></p>
+          </div>
+
+          <div class="form-field">
+            <label id="regQuestionLabel">Security Recovery Question</label>
+            <div class="custom-select" id="questionDropdown">
+              <input type="hidden" id="regQuestion" value="What is your favorite color?">
+              <button
+                type="button"
+                class="custom-select-trigger"
+                id="questionTrigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-labelledby="regQuestionLabel questionDisplay"
+              >
+                <span id="questionDisplay">What is your favorite color?</span>
+                <span class="chevron" aria-hidden="true">▾</span>
+              </button>
+              <ul class="custom-select-menu" role="listbox" aria-labelledby="regQuestionLabel">
+                <li role="option" data-value="What is your favorite color?" class="selected">What is your favorite color?</li>
+                <li role="option" data-value="What is your pet’s name?">What is your pet’s name?</li>
+                <li role="option" data-value="What city were you born in?">What city were you born in?</li>
+                <li role="option" data-value="What is your favorite food?">What is your favorite food?</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="regAnswer">Recovery Answer (Encrypted)</label>
+            <div class="input-wrap">
+              <input
+                type="text"
+                id="regAnswer"
+                name="securityAnswer"
+                placeholder="Your confidential recovery answer"
+                autocomplete="off"
+                required
+              >
+            </div>
+            <p class="field-error" id="regAnswerError"></p>
+          </div>
+
+          <div class="step-actions dual">
+            <button type="button" class="btn-secondary" id="step2BackBtn">← Back</button>
+            <button type="button" class="btn-primary" id="step2NextBtn">
+              <span>Continue to Password</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: PASSWORD & ENCRYPTION -->
+        <div class="form-step" data-step="3" hidden>
+          <div class="form-field">
+            <label for="regPassword">Vault Password</label>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="regPassword"
+                name="password"
+                placeholder="Minimum 8 chars &amp; at least 1 number"
+                autocomplete="new-password"
+                required
+              >
+              <button
+                type="button"
+                class="eye-toggle"
+                data-toggle-password="regPassword"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                Show
+              </button>
+            </div>
+            <p class="field-error" id="regPasswordError"></p>
+
+            <div class="strength-meter" aria-live="polite">
+              <div class="strength-header">
+                <span>Password Strength</span>
+                <strong id="strengthLabel">Empty</strong>
+              </div>
+              <div class="strength-track">
+                <div class="strength-fill" id="strengthFill"></div>
+              </div>
+              <ul class="password-rules">
+                <li id="ruleLength" class="rule-item">8+ characters</li>
+                <li id="ruleNumber" class="rule-item">At least 1 number</li>
+                <li id="ruleUpper" class="rule-item">Uppercase letter</li>
+                <li id="ruleSymbol" class="rule-item">Special symbol</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="regConfirmPassword">Confirm Password</label>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="regConfirmPassword"
+                name="confirmPassword"
+                placeholder="Re-enter your vault password"
+                autocomplete="new-password"
+                required
+              >
+              <button
+                type="button"
+                class="eye-toggle"
+                data-toggle-password="regConfirmPassword"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                Show
+              </button>
+            </div>
+            <p class="field-error" id="regConfirmPasswordError"></p>
+          </div>
+
+          <div class="step-actions dual">
+            <button type="button" class="btn-secondary" id="step3BackBtn">← Back</button>
+            <button type="submit" class="btn-primary" id="registerBtn">
+              <span>Register</span>
+              <span aria-hidden="true">✓</span>
+            </button>
+          </div>
+        </div>
+
+      </form>
+
+      <footer class="auth-footer">
+        <p>
+          Already verified?
+          <a href="index.html" class="auth-link">Sign in to Sentinel ID</a>
+        </p>
+        <button
+          type="button"
+          class="theme-toggle bottom-pill"
+          id="themeToggle"
+          aria-label="Switch theme"
+          aria-pressed="false"
+        >
+          <span id="themeIcon" aria-hidden="true">☀</span>
+          <span class="theme-label" id="themeLabel">Light</span>
+        </button>
+      </footer>
+    </section>
+  </main>
+
+</body>
+</html>

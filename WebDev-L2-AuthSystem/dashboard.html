@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="SENTINEL ID — Protected Security Command Center accessible only after authentication."
+  >
+  <title>SENTINEL ID | Protected Command Center</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <script>
+    // Strict Route Guard: Redirect immediately if accessed directly without a valid session
+    (function () {
+      try {
+        var rawSession = localStorage.getItem("sentinel_session_v1") || sessionStorage.getItem("sentinel_session_v1");
+        var rawUsers = localStorage.getItem("sentinel_users_v1");
+        if (!rawSession || !rawUsers) {
+          window.location.replace("index.html");
+          return;
+        }
+        var session = JSON.parse(rawSession);
+        var users = JSON.parse(rawUsers);
+        var valid = Array.isArray(users) && users.some(function (u) { return u.id === session.userId; });
+        if (!valid || (session.expiresAt && Date.now() > session.expiresAt)) {
+          localStorage.removeItem("sentinel_session_v1");
+          sessionStorage.removeItem("sentinel_session_v1");
+          window.location.replace("index.html");
+        }
+      } catch (e) {
+        window.location.replace("index.html");
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="dashboard">
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <span class="ambient-orb orb-one"></span>
+    <span class="ambient-orb orb-two"></span>
+  </div>
+
+  <div class="dashboard-shell container">
+    <!-- Top Command Bar -->
+    <header class="dash-header">
+      <div class="brand-row">
+        <div class="brand-cube sm" aria-hidden="true">◈</div>
+        <div>
+          <span class="brand-name">SENTINEL <span>ID</span></span>
+          <span class="brand-tag">PROTECTED COMMAND CENTER</span>
+        </div>
+      </div>
+
+      <div class="dash-actions">
+        <div class="session-pill" title="Session auto-expires after inactivity">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span><span class="hide-mobile">Expires in </span><strong id="sessionTimer">30:00</strong></span>
+        </div>
+
+        <button
+          type="button"
+          class="theme-toggle"
+          id="themeToggle"
+          aria-label="Switch theme"
+          aria-pressed="false"
+        >
+          <span id="themeIcon" aria-hidden="true">☀</span>
+          <span class="theme-label" id="themeLabel">Light</span>
+        </button>
+
+        <button type="button" class="btn-logout" id="logoutBtn">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Welcome Hero Banner -->
+    <section class="welcome-banner" aria-labelledby="welcomeTitle">
+      <div class="welcome-info">
+        <span class="step-pill">AUTHENTICATED VAULT ACCESS</span>
+        <h1 id="welcomeTitle">Welcome back, <span id="userFullName">User</span></h1>
+        <p class="welcome-sub">
+          Signed in as <strong id="userHandle">@username</strong>. Your credentials are protected with salted SHA-256 digests and continuous session monitoring.
+        </p>
+      </div>
+
+      <div class="welcome-right">
+        <div class="security-score-card">
+          <span class="score-label">Security Score</span>
+          <strong class="score-value" id="securityScore">95%</strong>
+          <span class="score-badge">STRONG</span>
+        </div>
+        <div class="avatar-badge" id="userAvatar" aria-hidden="true">U</div>
+      </div>
+    </section>
+
+    <!-- 3D Stat Cards -->
+    <section class="dash-stats" aria-label="Account telemetry">
+      <article class="stat-card" data-tilt>
+        <span class="stat-label">Vault Handle</span>
+        <strong class="stat-value sm" id="statUsername">—</strong>
+      </article>
+      <article class="stat-card stat-cyan" data-tilt>
+        <span class="stat-label">Encryption Standard</span>
+        <strong class="stat-value sm">SHA-256 + 128b Salt</strong>
+      </article>
+      <article class="stat-card stat-mint" data-tilt>
+        <span class="stat-label">Session Started</span>
+        <strong class="stat-value sm" id="statLoginTime">—</strong>
+      </article>
+      <article class="stat-card stat-amber" data-tilt>
+        <span class="stat-label">Account Created</span>
+        <strong class="stat-value sm" id="statCreatedAt">—</strong>
+      </article>
+    </section>
+
+    <!-- Dashboard Workspace Tabs -->
+    <nav class="dash-tabs" role="tablist" aria-label="Dashboard sections">
+      <button type="button" class="dash-tab active" data-dash-tab="overview" role="tab" aria-selected="true">
+        Identity &amp; Crypto
+      </button>
+      <button type="button" class="dash-tab" data-dash-tab="security" role="tab" aria-selected="false">
+        Update Password &amp; Profile
+      </button>
+      <button type="button" class="dash-tab" data-dash-tab="audit" role="tab" aria-selected="false">
+        Security Audit Log
+      </button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <main class="dash-tab-panel active" id="tab-overview">
+      <div class="dash-grid">
+        <section class="dash-panel" aria-labelledby="profileHeading">
+          <div class="panel-head">
+            <h2 id="profileHeading">Verified Identity Profile</h2>
+            <span class="panel-badge">Active</span>
+          </div>
+
+          <dl class="detail-list">
+            <div class="detail-row">
+              <dt>Full Name</dt>
+              <dd id="detailName">—</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Username</dt>
+              <dd id="detailUsername">—</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Email Address</dt>
+              <dd id="detailEmail">—</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Recovery Question</dt>
+              <dd id="detailQuestion">—</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Session Token</dt>
+              <dd class="mono-row">
+                <span class="mono" id="detailToken">—</span>
+                <button type="button" class="copy-chip" id="copyTokenBtn">Copy</button>
+              </dd>
+            </div>
+            <div class="detail-row">
+              <dt>Stored Salted Hash</dt>
+              <dd class="mono" id="detailHash">—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="dash-panel" aria-labelledby="controlsHeading">
+          <div class="panel-head">
+            <h2 id="controlsHeading">Session Controls</h2>
+            <span class="panel-badge secondary">Live Guard</span>
+          </div>
+
+          <div class="control-tiles">
+            <div class="control-tile">
+              <div>
+                <strong>Extend Active Session</strong>
+                <p>Reset the 30-minute inactivity timer without logging out.</p>
+              </div>
+              <button type="button" class="btn-secondary sm" id="extendSessionBtn">Extend +30m</button>
+            </div>
+
+            <div class="control-tile">
+              <div>
+                <strong>Terminate Session Now</strong>
+                <p>Immediately wipe your session token and return to Sign In.</p>
+              </div>
+              <button type="button" class="btn-logout" id="logoutPanelBtn">Logout</button>
+            </div>
+
+            <div class="control-tile danger">
+              <div>
+                <strong>Delete Vault Account</strong>
+                <p>Permanently erase your user record and active session.</p>
+              </div>
+              <button type="button" class="btn-danger" id="deleteAccountBtn">Delete</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: UPDATE PASSWORD & PROFILE -->
+    <section class="dash-tab-panel" id="tab-security" hidden>
+      <div class="dash-grid">
+        <section class="dash-panel">
+          <div class="panel-head">
+            <h2>Update Display Profile</h2>
+            <span class="panel-badge">Profile</span>
+          </div>
+          <div class="alert-banner" id="profileAlert" role="alert" hidden></div>
+          <form class="auth-form" id="updateProfileForm" novalidate>
+            <div class="form-field">
+              <label for="editFullName">Full Name</label>
+              <div class="input-wrap">
+                <input type="text" id="editFullName" required>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">Save Profile Changes</button>
+          </form>
+        </section>
+
+        <section class="dash-panel">
+          <div class="panel-head">
+            <h2>Rotate Vault Password</h2>
+            <span class="panel-badge secondary">Re-Salt SHA-256</span>
+          </div>
+          <div class="alert-banner" id="passwordAlert" role="alert" hidden></div>
+          <form class="auth-form" id="changePasswordForm" novalidate>
+            <div class="form-field">
+              <label for="currentPwd">Current Password</label>
+              <div class="input-wrap">
+                <input type="password" id="currentPwd" placeholder="Verify current password" required>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="newPwd">New Password (8+ chars &amp; 1 number)</label>
+              <div class="input-wrap">
+                <input type="password" id="newPwd" placeholder="Enter new strong password" required>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="confirmNewPwd">Confirm New Password</label>
+              <div class="input-wrap">
+                <input type="password" id="confirmNewPwd" placeholder="Repeat new password" required>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">Update &amp; Re-Hash Password</button>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 3: AUDIT LOG -->
+    <section class="dash-tab-panel" id="tab-audit" hidden>
+      <section class="dash-panel">
+        <div class="panel-head">
+          <h2>Security Audit Trail</h2>
+          <button type="button" class="btn-secondary sm" id="clearLogsBtn">Clear Logs</button>
+        </div>
+        <ul class="activity-list full" id="activityList"></ul>
+      </section>
+    </section>
+
+    <footer class="dash-footer">
+      <p>
+        <strong>SENTINEL ID</strong> &bull; Created by <strong>Muhammad Akmal</strong> &bull; Oasis Infobyte Internship (Level 2 | Task 4)
+      </p>
+    </footer>
+  </div>
+
+</body>
+</html>
