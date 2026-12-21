@@ -1,6 +1,10 @@
+const crypto = require('crypto');
 const router = require('express').Router();
 const { protect, adminOnly } = require('../middleware/auth');
+const ensureDatabase = require('../middleware/database');
 const { createRateLimiter } = require('../middleware/security');
+const { ApiError, asyncHandler, ok } = require('../utils/helpers');
+const { checkLowStock } = require('../jobs/stockAlert');
 const auth = require('../controllers/authController');
 const pizza = require('../controllers/pizzaController');
 const order = require('../controllers/orderController');
@@ -22,6 +26,27 @@ const paymentLimiter = createRateLimiter({
   max: 25,
   message: 'Too many payment requests. Please wait a moment.',
 });
+
+const verifyCronSecret = (req, res, next) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || secret.length < 16) {
+    return next(new ApiError(503, 'Scheduled stock alerts are not configured.'));
+  }
+
+  const expected = Buffer.from(`Bearer ${secret}`);
+  const actual = Buffer.from(req.get('authorization') || '');
+  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
+    return next(new ApiError(401, 'Unauthorized.'));
+  }
+  next();
+};
+
+router.post('/cron/stock-alert', verifyCronSecret, ensureDatabase, asyncHandler(async (req, res) => {
+  const result = await checkLowStock();
+  ok(res, result, result.count ? `Alert sent for ${result.count} item(s).` : 'No items are below their threshold.');
+}));
+
+router.use(ensureDatabase);
 
 // Auth
 router.post('/auth/register', authLimiter, auth.register);

@@ -5,6 +5,8 @@ const Order = require('../models/Order');
 const Inventory = require('../models/Inventory');
 const { ApiError, asyncHandler, ok } = require('../utils/helpers');
 
+const isProductionRuntime = () => Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production';
+
 const isRealRazorpayConfigured = () => {
   const { RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET } = process.env;
   if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) return false;
@@ -31,6 +33,9 @@ const loadOwnOrder = async (id, userId) => {
 exports.createPaymentOrder = asyncHandler(async (req, res) => {
   const order = await loadOwnOrder(req.body.orderId, req.user._id);
   if (order.paymentStatus === 'Paid') throw new ApiError(400, 'This order is already paid.');
+  if (!isRealRazorpayConfigured() && isProductionRuntime()) {
+    throw new ApiError(503, 'Razorpay is not configured. Set valid Razorpay credentials before accepting payments.');
+  }
 
   if (isRealRazorpayConfigured()) {
     const rzp = new Razorpay({
@@ -55,7 +60,7 @@ exports.createPaymentOrder = asyncHandler(async (req, res) => {
     });
   }
 
-  // Built-in Test Sandbox Mode (signed with HMAC-SHA256) when Razorpay keys are placeholders
+  // The fake checkout is retained for local development only.
   const sandboxOrderId = `order_sandbox_${crypto.randomBytes(8).toString('hex')}`;
   const sandboxPaymentId = `pay_sandbox_${crypto.randomBytes(8).toString('hex')}`;
   const sandboxSignature = signPayment(sandboxOrderId, sandboxPaymentId);
@@ -81,7 +86,13 @@ exports.verifyPayment = asyncHandler(async (req, res) => {
   }
 
   const order = await loadOwnOrder(orderId, req.user._id);
+  if (!isRealRazorpayConfigured() && isProductionRuntime()) {
+    throw new ApiError(503, 'Razorpay is not configured. Set valid Razorpay credentials before verifying payments.');
+  }
   if (order.paymentStatus === 'Paid') return ok(res, order, 'Payment already confirmed.');
+  if (order.paymentMethod === 'sandbox' && isProductionRuntime()) {
+    throw new ApiError(400, 'Sandbox payments are disabled in production.');
+  }
   if (order.razorpayOrderId !== razorpay_order_id) {
     throw new ApiError(400, 'Payment does not match this order.');
   }

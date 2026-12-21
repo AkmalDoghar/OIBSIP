@@ -8,7 +8,7 @@ Protected routes need the header `Authorization: Bearer <token>`.
 cd backend
 npm install
 cp .env.example .env     # then fill in your values
-npm run seed             # creates admin, inventory, ready-made pizzas
+npm run seed             # requires ADMIN_EMAIL / ADMIN_PASSWORD; creates inventory and ready-made pizzas too
 npm run dev              # or: npm start
 ```
 
@@ -23,7 +23,7 @@ npm run dev              # or: npm start
 | POST | /auth/forgot-password | `{"email":"asha@example.com"}` | Same reply whether or not the account exists. |
 | POST | /auth/reset-password | `{"token":"<from email>","password":"NewPass123"}` | |
 | GET | /auth/me | - | Needs token. |
-| POST | /admin/login | `{"email":"admin@ovenly.test","password":"Admin@12345"}` | Admin accounts only. |
+| POST | /admin/login | `{"email":"<ADMIN_EMAIL>","password":"<ADMIN_PASSWORD>"}` | Admin accounts only; seeded with explicit environment values. |
 
 ### Pizzas (token required)
 | Method | Path | Notes |
@@ -54,4 +54,14 @@ npm run dev              # or: npm start
 | POST | /inventory/check-alerts | - | Runs the low-stock email job now. |
 
 ## Automation
-`jobs/stockAlert.js` runs every hour (`0 * * * *`) with node-cron. If any item has `quantity < threshold`, one email listing all low items goes to `ADMIN_ALERT_EMAIL` (or `EMAIL_USER`, or the admin's account email).
+`jobs/stockAlert.js` runs every hour (`0 * * * *`) under node-cron during local server startup. Vercel serverless instances do not keep that process scheduler running; production uses the root Vercel Schedule to POST `/api/cron/stock-alert`. Configure a random `CRON_SECRET` (at least 16 characters); Vercel sends it as `Authorization: Bearer ...`, and the endpoint rejects missing or invalid secrets. If any item has `quantity < threshold`, one email listing all low items goes to `ADMIN_ALERT_EMAIL` (or `EMAIL_USER`, or the admin's account email). The admin-only `/inventory/check-alerts` action remains available for manual runs.
+
+## Vercel runtime and uploads
+
+`app.js` exports the Express app for Vercel; database connections are opened lazily and reused when the function instance stays warm. `server.js` is the local development bootstrap, where `app.listen()` and node-cron are started.
+
+Admin image uploads preserve the existing `/api/admin/upload` flow and accept PNG, JPG, and WEBP files under 3 MB. In local development, uploads still use `backend/uploads`. In a deployed environment, `CLOUDINARY_URL` is required and successful uploads return the Cloudinary HTTPS URL. The local uploads directory is ephemeral on Vercel.
+
+Before removing the `/uploads/*` compatibility rewrite, check the production `Pizza.image` values for legacy `/uploads/...` URLs. If their source files are available in `backend/uploads`, configure `MONGO_URI` and `CLOUDINARY_URL`, then run `npm run migrate:uploads` from this directory. The script uploads the files and updates matching pizza records; it fails explicitly if a source file is missing.
+
+For Vercel, configure `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, `EMAIL_USER`, `EMAIL_PASS`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `CLOUDINARY_URL`, and `CRON_SECRET` in the appropriate deployment environments. Keep `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` limited to a trusted one-time seed environment. Fake sandbox payments are disabled on Vercel and in production.

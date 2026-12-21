@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
+const { v2: cloudinary } = require('cloudinary');
 const Inventory = require('../models/Inventory');
 const Pizza = require('../models/Pizza');
 const Category = require('../models/Category');
@@ -70,6 +71,18 @@ exports.uploadImage = asyncHandler(async (req, res) => {
   const buf = Buffer.from(match[2], 'base64');
   if (buf.length === 0 || buf.length > 3 * 1024 * 1024) {
     throw new ApiError(400, 'Image size must be under 3 MB.');
+  }
+
+  if (process.env.CLOUDINARY_URL) {
+    const uploaded = await cloudinary.uploader.upload(dataUrl, {
+      folder: 'ovenly/pizzas',
+      resource_type: 'image',
+    });
+    return ok(res, { imageUrl: uploaded.secure_url }, 'Image uploaded.', 201);
+  }
+
+  if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+    throw new ApiError(503, 'Cloudinary is not configured for persistent image uploads.');
   }
 
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });

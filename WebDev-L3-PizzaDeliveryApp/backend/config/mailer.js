@@ -20,6 +20,9 @@ const getTransporter = () => {
 // so the whole flow can still be tested locally.
 async function sendMail({ to, subject, html, text }) {
   if (!isConfigured()) {
+    if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+      throw new Error('Email is not configured. Set EMAIL_USER and EMAIL_PASS.');
+    }
     console.log(`\n[mail not configured] To: ${to}\nSubject: ${subject}\n${text || html}\n`);
     return;
   }

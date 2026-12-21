@@ -41,11 +41,15 @@ const COUPONS = [
 ];
 
 (async () => {
+  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
+    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD before seeding the admin account.');
+  }
+
   await mongoose.connect(process.env.MONGO_URI);
 
   // Admin
-  const email = (process.env.ADMIN_EMAIL || 'admin@example.com').toLowerCase();
-  const password = process.env.ADMIN_PASSWORD || 'Admin@1234';
+  const email = process.env.ADMIN_EMAIL.toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
   let admin = await User.findOne({ email });
   if (!admin) admin = new User({ email });
   admin.name = process.env.ADMIN_NAME || 'Pizza Admin';

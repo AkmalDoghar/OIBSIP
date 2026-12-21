@@ -9,7 +9,12 @@ const newToken = () => crypto.randomBytes(32).toString('hex');
 const signJwt = (user) =>
   jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
 const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, role: u.role });
-const clientUrl = () => process.env.CLIENT_URL || 'http://localhost:5173';
+const clientUrl = () => {
+  if (!process.env.CLIENT_URL && process.env.VERCEL) {
+    throw new ApiError(500, 'CLIENT_URL must be configured for deployed email links.');
+  }
+  return process.env.CLIENT_URL || 'http://localhost:5173';
+};
 
 exports.register = asyncHandler(async (req, res) => {
   const { name, email, password } = req.body;
@@ -17,6 +22,7 @@ exports.register = asyncHandler(async (req, res) => {
   if (!isEmail(email)) throw new ApiError(400, 'Enter a valid email address.');
   if (!isStrongPassword(password))
     throw new ApiError(400, 'Password must be at least 8 characters and include a letter and a number.');
+  const frontendUrl = clientUrl();
 
   if (await User.findOne({ email: email.toLowerCase().trim() }))
     throw new ApiError(409, 'An account with this email already exists.');
@@ -32,7 +38,7 @@ exports.register = asyncHandler(async (req, res) => {
     verifyTokenExpiry: Date.now() + 24 * 60 * 60 * 1000,
   });
 
-  const link = `${clientUrl()}/verify-email/${token}`;
+  const link = `${frontendUrl}/verify-email/${token}`;
   try {
     await sendMail({
       to: user.email,
@@ -84,6 +90,7 @@ exports.adminLogin = login('admin');
 exports.forgotPassword = asyncHandler(async (req, res) => {
   const { email } = req.body;
   if (!isEmail(email)) throw new ApiError(400, 'Enter a valid email address.');
+  const frontendUrl = clientUrl();
 
   const user = await User.findOne({ email: email.toLowerCase().trim(), role: 'user' });
   if (user) {
@@ -91,7 +98,7 @@ exports.forgotPassword = asyncHandler(async (req, res) => {
     user.resetToken = hashToken(token);
     user.resetTokenExpiry = Date.now() + 60 * 60 * 1000;
     await user.save();
-    const link = `${clientUrl()}/reset-password/${token}`;
+    const link = `${frontendUrl}/reset-password/${token}`;
     try {
       await sendMail({
         to: user.email,
