@@ -1,0 +1,94 @@
+const router = require('express').Router();
+const { protect, adminOnly } = require('../middleware/auth');
+const { createRateLimiter } = require('../middleware/security');
+const auth = require('../controllers/authController');
+const pizza = require('../controllers/pizzaController');
+const order = require('../controllers/orderController');
+const pay = require('../controllers/paymentController');
+const inv = require('../controllers/inventoryController');
+const coupon = require('../controllers/couponController');
+const admin = require('../controllers/adminController');
+const review = require('../controllers/reviewController');
+const contact = require('../controllers/contactController');
+
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 35,
+  message: 'Too many authentication attempts. Please wait a few minutes.',
+});
+
+const paymentLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  message: 'Too many payment requests. Please wait a moment.',
+});
+
+// Auth
+router.post('/auth/register', authLimiter, auth.register);
+router.post('/auth/verify-email', authLimiter, auth.verifyEmail);
+router.post('/auth/login', authLimiter, auth.login);
+router.post('/auth/forgot-password', authLimiter, auth.forgotPassword);
+router.post('/auth/reset-password', authLimiter, auth.resetPassword);
+router.get('/auth/me', protect, auth.me);
+router.post('/admin/login', authLimiter, auth.adminLogin);
+
+// Public Storefront (Menu, Categories, Offers, Order Tracker, Reviews, Live Store Stats)
+router.get('/pizzas/options', pizza.getOptions);
+router.get('/pizzas', pizza.getPizzas);
+router.get('/categories', pizza.getCategories);
+router.get('/offers', coupon.getPublicOffers);
+router.get('/orders/track/:code', order.trackOrderPublic);
+router.get('/reviews', review.getPublicReviews);
+router.get('/store/stats', admin.getStoreStats);
+router.get('/store/info', contact.getStoreInfo);
+router.post('/contact', contact.submitContact);
+
+// Customer Protected
+router.post('/coupons/validate', protect, coupon.validateCoupon);
+router.post('/orders', protect, order.createOrder);
+router.get('/orders/my', protect, order.myOrders);
+router.get('/orders/:id', protect, order.getOrder);
+router.post('/reviews', protect, review.createReview);
+
+// Payment
+router.post('/payment/create-order', protect, paymentLimiter, pay.createPaymentOrder);
+router.post('/payment/verify', protect, paymentLimiter, pay.verifyPayment);
+
+// Admin Management
+router.get('/admin/overview', protect, adminOnly, admin.getOverview);
+router.get('/admin/customers', protect, adminOnly, admin.getCustomers);
+router.get('/admin/analytics', protect, adminOnly, admin.getAnalytics);
+router.get('/admin/settings', protect, adminOnly, admin.getSettings);
+router.put('/admin/settings', protect, adminOnly, admin.updateSettings);
+
+router.post('/admin/upload', protect, adminOnly, pizza.uploadImage);
+router.post('/admin/pizzas', protect, adminOnly, pizza.createPizza);
+router.patch('/admin/pizzas/:id', protect, adminOnly, pizza.updatePizza);
+router.delete('/admin/pizzas/:id', protect, adminOnly, pizza.deletePizza);
+
+router.get('/admin/categories', protect, adminOnly, pizza.adminListCategories);
+router.post('/admin/categories', protect, adminOnly, pizza.createCategory);
+router.patch('/admin/categories/:id', protect, adminOnly, pizza.updateCategory);
+router.delete('/admin/categories/:id', protect, adminOnly, pizza.deleteCategory);
+
+router.get('/admin/coupons', protect, adminOnly, coupon.adminList);
+router.post('/admin/coupons', protect, adminOnly, coupon.createCoupon);
+router.patch('/admin/coupons/:id/toggle', protect, adminOnly, coupon.toggleCoupon);
+router.delete('/admin/coupons/:id', protect, adminOnly, coupon.deleteCoupon);
+
+router.get('/admin/reviews', protect, adminOnly, review.adminList);
+router.patch('/admin/reviews/:id', protect, adminOnly, review.toggleFeatured);
+router.delete('/admin/reviews/:id', protect, adminOnly, review.deleteReview);
+
+router.get('/admin/messages', protect, adminOnly, contact.adminListMessages);
+router.patch('/admin/messages/:id', protect, adminOnly, contact.updateMessage);
+router.delete('/admin/messages/:id', protect, adminOnly, contact.deleteMessage);
+
+router.get('/orders/admin/all', protect, adminOnly, order.allOrders);
+router.patch('/orders/:id/status', protect, adminOnly, order.updateStatus);
+
+router.get('/inventory', protect, adminOnly, inv.list);
+router.patch('/inventory/:id', protect, adminOnly, inv.update);
+router.post('/inventory/check-alerts', protect, adminOnly, inv.runAlertCheck);
+
+module.exports = router;

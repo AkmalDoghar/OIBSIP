@@ -1,0 +1,12 @@
+{
+  "name": "ovenly-pizza-delivery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ovenly Full-Stack MERN Pizza Delivery App (Backend + Frontend launcher)",
+  "scripts": {
+    "dev": "node start-dev.js",
+    "start": "node start-dev.js",
+    "seed": "npm --prefix backend run seed",
+    "build": "npm --prefix frontend run build"
+  }
+}

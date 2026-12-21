@@ -1,0 +1,126 @@
+const crypto = require('crypto');
+const mongoose = require('mongoose');
+const Razorpay = require('razorpay');
+const Order = require('../models/Order');
+const Inventory = require('../models/Inventory');
+const { ApiError, asyncHandler, ok } = require('../utils/helpers');
+
+const isRealRazorpayConfigured = () => {
+  const { RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET } = process.env;
+  if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) return false;
+  if (RAZORPAY_KEY_ID.includes('xxxx') || RAZORPAY_KEY_SECRET.includes('xxxx')) return false;
+  return true;
+};
+
+const getSigningSecret = () =>
+  isRealRazorpayConfigured() ? process.env.RAZORPAY_KEY_SECRET : process.env.JWT_SECRET;
+
+const signPayment = (razorpayOrderId, razorpayPaymentId) =>
+  crypto
+    .createHmac('sha256', getSigningSecret())
+    .update(`${razorpayOrderId}|${razorpayPaymentId}`)
+    .digest('hex');
+
+const loadOwnOrder = async (id, userId) => {
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(400, 'Invalid order id.');
+  const order = await Order.findOne({ _id: id, user: userId });
+  if (!order) throw new ApiError(404, 'Order not found.');
+  return order;
+};
+
+exports.createPaymentOrder = asyncHandler(async (req, res) => {
+  const order = await loadOwnOrder(req.body.orderId, req.user._id);
+  if (order.paymentStatus === 'Paid') throw new ApiError(400, 'This order is already paid.');
+
+  if (isRealRazorpayConfigured()) {
+    const rzp = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID,
+      key_secret: process.env.RAZORPAY_KEY_SECRET,
+    });
+    const rzpOrder = await rzp.orders.create({
+      amount: Math.round(order.totalPrice * 100),
+      currency: 'INR',
+      receipt: String(order._id),
+    });
+    order.paymentMethod = 'razorpay';
+    order.razorpayOrderId = rzpOrder.id;
+    await order.save();
+
+    return ok(res, {
+      mode: 'razorpay',
+      keyId: process.env.RAZORPAY_KEY_ID,
+      razorpayOrderId: rzpOrder.id,
+      amount: rzpOrder.amount,
+      currency: rzpOrder.currency,
+    });
+  }
+
+  // Built-in Test Sandbox Mode (signed with HMAC-SHA256) when Razorpay keys are placeholders
+  const sandboxOrderId = `order_sandbox_${crypto.randomBytes(8).toString('hex')}`;
+  const sandboxPaymentId = `pay_sandbox_${crypto.randomBytes(8).toString('hex')}`;
+  const sandboxSignature = signPayment(sandboxOrderId, sandboxPaymentId);
+
+  order.paymentMethod = 'sandbox';
+  order.razorpayOrderId = sandboxOrderId;
+  await order.save();
+
+  ok(res, {
+    mode: 'sandbox',
+    razorpayOrderId: sandboxOrderId,
+    sandboxPaymentId,
+    sandboxSignature,
+    amount: Math.round(order.totalPrice * 100),
+    currency: 'INR',
+  });
+});
+
+exports.verifyPayment = asyncHandler(async (req, res) => {
+  const { orderId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    throw new ApiError(400, 'Missing payment details.');
+  }
+
+  const order = await loadOwnOrder(orderId, req.user._id);
+  if (order.paymentStatus === 'Paid') return ok(res, order, 'Payment already confirmed.');
+  if (order.razorpayOrderId !== razorpay_order_id) {
+    throw new ApiError(400, 'Payment does not match this order.');
+  }
+
+  const expected = signPayment(razorpay_order_id, razorpay_payment_id);
+  const a = Buffer.from(expected);
+  const b = Buffer.from(String(razorpay_signature));
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    await Order.updateOne({ _id: order._id, paymentStatus: 'Pending' }, { paymentStatus: 'Failed' });
+    throw new ApiError(400, 'Payment verification failed.');
+  }
+
+  const paid = await Order.findOneAndUpdate(
+    { _id: order._id, paymentStatus: { $ne: 'Paid' } },
+    { paymentStatus: 'Paid', razorpayPaymentId: razorpay_payment_id },
+    { new: true }
+  );
+
+  if (paid) {
+    const lines = Array.isArray(order.cartItems) && order.cartItems.length > 0
+      ? order.cartItems
+      : [{ quantity: 1, ...order.items }];
+
+    for (const line of lines) {
+      const qty = Math.max(1, line.quantity || 1);
+      const ids = [
+        line.base.inventory,
+        line.sauce.inventory,
+        line.cheese.inventory,
+        ...(line.vegetables || []).map((v) => v.inventory),
+      ];
+      for (const id of ids) {
+        await Inventory.updateOne(
+          { _id: id, quantity: { $gte: qty } },
+          { $inc: { quantity: -qty } }
+        );
+      }
+    }
+  }
+
+  ok(res, paid || order, 'Payment successful. Your order is confirmed.');
+});
