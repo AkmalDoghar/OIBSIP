@@ -86,14 +86,14 @@ Add images to `screenshots/` and link them here.
 
 ## Vercel deployment
 
-The root `vercel.json` declares two services: `backend` (Express) and `frontend` (Vite). The shared domain routes `/api/*` to the backend and all other paths to the frontend. `/uploads/*` is temporarily routed to the backend for legacy image URLs; local disk is not persistent on Vercel, so new uploads require Cloudinary.
+The root `vercel.json` declares two services: `backend` (Express) and `frontend` (Vite). The shared domain routes `/api/*` to the backend and all other paths to the frontend. Existing pizza images use `/images/...` assets served by the frontend. Local disk is not persistent on Vercel, so admin uploads require Cloudinary.
 
 Before deploying:
 
 1. Rotate any credentials that were ever committed in an environment example. Keep secrets out of Git and enter them only in Vercel's environment settings.
 2. Configure MongoDB Atlas with a least-privilege application user and suitable network access, then set `MONGO_URI` and a strong `JWT_SECRET` in Vercel.
 3. Set `CLIENT_URL` to the deployed frontend origin. Configure `EMAIL_USER`, `EMAIL_PASS`, and optionally `ADMIN_ALERT_EMAIL`; deployed email links are not logged as a fallback.
-4. Configure `CLOUDINARY_URL`. For an existing database, check for `Pizza.image` values beginning with `/uploads/`. If the source files are available under `backend/uploads`, run `npm run migrate:uploads` from `backend`; otherwise restore/export those source images before migrating. Keep the compatibility route until every legacy reference is migrated.
+4. Configure `CLOUDINARY_URL` for future admin uploads. The current five pizza records use `/images/...` assets, so they need no image migration. If the database later contains `/uploads/...` image values, restore their source files and use `npm run migrate:uploads` from `backend` before routing those legacy URLs.
 5. Set valid Razorpay credentials for the desired mode using `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Fake sandbox payments are local-development-only.
 6. Set a random `CRON_SECRET` of at least 16 characters for the protected hourly stock alert. The schedule may run with Vercel's configured timing window; verify its execution in the Vercel dashboard.
 7. Seed the admin with explicit `ADMIN_EMAIL` and `ADMIN_PASSWORD` in a trusted, one-time environment. Do not expose seed-only values to the frontend.
