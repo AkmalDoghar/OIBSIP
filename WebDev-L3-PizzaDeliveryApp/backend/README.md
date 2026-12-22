@@ -9,6 +9,7 @@ cd backend
 npm install
 cp .env.example .env     # then fill in your values
 npm run seed             # requires ADMIN_EMAIL / ADMIN_PASSWORD; creates inventory and ready-made pizzas too
+npm run db:indexes       # ensure the customer-order lookup index exists (run during a quiet period)
 npm run dev              # or: npm start
 ```
 
@@ -59,6 +60,8 @@ npm run dev              # or: npm start
 ## Vercel runtime and uploads
 
 `app.js` exports the Express app for Vercel; database connections are opened lazily and reused when the function instance stays warm. `server.js` is the local development bootstrap, where `app.listen()` and node-cron are started.
+
+Customer order history is paginated (10 per page, max 50) and public catalog endpoints use short CDN cache lifetimes. After deploying the order index change, run `npm run db:indexes` once from this directory with the production `MONGO_URI` available; schedule index creation for a low-traffic period on large databases.
 
 Admin image uploads preserve the existing `/api/admin/upload` flow and accept PNG, JPG, and WEBP files under 3 MB. In local development, uploads still use `backend/uploads`. In a deployed environment, `CLOUDINARY_URL` is required and successful uploads return the Cloudinary HTTPS URL. The local uploads directory is ephemeral on Vercel.
 

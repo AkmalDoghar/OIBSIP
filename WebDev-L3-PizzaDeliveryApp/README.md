@@ -100,5 +100,6 @@ Before deploying:
 6. Set a random `CRON_SECRET` of at least 16 characters for the protected hourly stock alert. The schedule may run with Vercel's configured timing window; verify its execution in the Vercel dashboard.
 7. Seed the admin with explicit `ADMIN_EMAIL` and `ADMIN_PASSWORD` in a trusted, one-time environment. Do not expose seed-only values to the frontend.
 8. Test preview and production environment variables, authentication/email links, uploads, menu images, payment verification, admin workflows, and stock-alert execution before switching live traffic.
+9. After deployment, add the production domain to Google Search Console and submit `/sitemap.xml`. For local pizza-delivery searches, create and verify a Google Business Profile using the real business address or service area, phone, and opening hours.
 
 No deployment or GitHub push is performed by this project setup.

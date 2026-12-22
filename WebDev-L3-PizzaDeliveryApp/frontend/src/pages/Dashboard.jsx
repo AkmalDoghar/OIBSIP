@@ -8,7 +8,7 @@ import InfinityPizzaOrbit from '../components/InfinityPizzaOrbit';
 import { NavIcons } from '../components/Icons';
 import Spinner from '../components/Spinner';
 
-const POLL_MS = 5000;
+const POLL_MS = 30000;
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -19,6 +19,7 @@ export default function Dashboard() {
   const [categories, setCategories] = useState([]);
   const [activeCat, setActiveCat] = useState('All');
   const [orders, setOrders] = useState(null);
+  const [orderCount, setOrderCount] = useState(null);
   const [offers, setOffers] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [storeStats, setStoreStats] = useState(null);
@@ -30,8 +31,10 @@ export default function Dashboard() {
   const loadOrders = useCallback(async () => {
     if (!user) return;
     try {
-      const { data } = await api.get('/orders/my');
+      if (document.visibilityState !== 'visible') return;
+      const { data } = await api.get('/orders/my', { params: { limit: 10 } });
       setOrders(data.data);
+      setOrderCount(data.pagination?.total ?? data.data.length);
     } catch (err) {
       setError(errMsg(err));
     }
@@ -56,10 +59,24 @@ export default function Dashboard() {
 
     if (user) {
       loadOrders();
-      const t = setInterval(loadOrders, POLL_MS);
-      return () => clearInterval(t);
     }
   }, [user, loadOrders]);
+
+  const hasActiveOrders = orders === null || orders.some((order) => order.status !== 'Sent to Delivery');
+
+  useEffect(() => {
+    if (!user || !hasActiveOrders) return undefined;
+
+    const refreshVisibleOrders = () => {
+      if (document.visibilityState === 'visible') loadOrders();
+    };
+    const timer = window.setInterval(refreshVisibleOrders, POLL_MS);
+    document.addEventListener('visibilitychange', refreshVisibleOrders);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshVisibleOrders);
+    };
+  }, [user, hasActiveOrders, loadOrders]);
 
   const filteredPizzas = useMemo(() => {
     if (!pizzas) return [];
@@ -172,7 +189,7 @@ export default function Dashboard() {
         <article className="bento-kpi-tile tone-ember">
           <div className="bento-kpi-ico">{NavIcons.orders}</div>
           <div className="bento-kpi-body">
-            <strong>{user ? (orders ? orders.length : '—') : (storeStats ? storeStats.totalOrders : '—')}</strong>
+            <strong>{user ? (orderCount ?? '—') : (storeStats ? storeStats.totalOrders : '—')}</strong>
             <span>{user ? 'Your Paid Orders' : 'Live Store Orders'}</span>
           </div>
         </article>

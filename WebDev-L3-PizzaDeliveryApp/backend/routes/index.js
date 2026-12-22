@@ -27,6 +27,11 @@ const paymentLimiter = createRateLimiter({
   message: 'Too many payment requests. Please wait a moment.',
 });
 
+const cachePublic = (seconds) => (req, res, next) => {
+  res.set('Cache-Control', `public, max-age=0, s-maxage=${seconds}, stale-while-revalidate=${seconds * 2}`);
+  next();
+};
+
 const verifyCronSecret = (req, res, next) => {
   const secret = process.env.CRON_SECRET;
   if (!secret || secret.length < 16) {
@@ -58,14 +63,14 @@ router.get('/auth/me', protect, auth.me);
 router.post('/admin/login', authLimiter, auth.adminLogin);
 
 // Public Storefront (Menu, Categories, Offers, Order Tracker, Reviews, Live Store Stats)
-router.get('/pizzas/options', pizza.getOptions);
-router.get('/pizzas', pizza.getPizzas);
-router.get('/categories', pizza.getCategories);
-router.get('/offers', coupon.getPublicOffers);
+router.get('/pizzas/options', cachePublic(10), pizza.getOptions);
+router.get('/pizzas', cachePublic(10), pizza.getPizzas);
+router.get('/categories', cachePublic(60), pizza.getCategories);
+router.get('/offers', cachePublic(30), coupon.getPublicOffers);
 router.get('/orders/track/:code', order.trackOrderPublic);
-router.get('/reviews', review.getPublicReviews);
-router.get('/store/stats', admin.getStoreStats);
-router.get('/store/info', contact.getStoreInfo);
+router.get('/reviews', cachePublic(60), review.getPublicReviews);
+router.get('/store/stats', cachePublic(30), admin.getStoreStats);
+router.get('/store/info', cachePublic(60), contact.getStoreInfo);
 router.post('/contact', contact.submitContact);
 
 // Customer Protected

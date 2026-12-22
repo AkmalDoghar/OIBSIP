@@ -3249,7 +3249,16 @@ tr.low td { background: rgba(255, 87, 51, 0.12); }
   }
 
   .workspace-content {
-    padding: 12px 10px 32px;
+    padding: 12px 16px 32px;
+  }
+
+  .bento-dashboard,
+  .bento-dashboard > *,
+  .bento-hero-copy,
+  .bento-kpi-tile,
+  .bento-band-top,
+  .bento-filter-tabs {
+    min-width: 0;
   }
 
   .bento-dashboard,

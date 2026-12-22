@@ -4,6 +4,7 @@ import { useAuth } from './context/AuthContext';
 import CustomerShell from './components/CustomerShell';
 import AdminShell from './components/AdminShell';
 import ProtectedRoute from './components/ProtectedRoute';
+import SeoMetadata from './components/SeoMetadata';
 
 import OrderMenu from './pages/OrderMenu';
 import Offers from './pages/Offers';
@@ -15,6 +16,7 @@ import Login from './pages/Login';
 import VerifyEmail from './pages/VerifyEmail';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import NotFound from './pages/NotFound';
 
 import Dashboard from './pages/Dashboard';
 import PizzaBuilder from './pages/PizzaBuilder';
@@ -115,16 +117,26 @@ export default function App() {
         <Route path="/admin/reviews" element={<ProtectedRoute role="admin"><AdminReviews /></ProtectedRoute>} />
         <Route path="/admin/settings" element={<ProtectedRoute role="admin"><AdminSettings /></ProtectedRoute>} />
 
-        <Route path="*" element={<p className="empty">Page not found.</p>} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
   );
 
   // 1. Dedicated Admin Sidebar Console
   if (isAdminRoute && user?.role === 'admin') {
-    return <AdminShell>{routeElement}</AdminShell>;
+    return (
+      <>
+        <SeoMetadata />
+        <AdminShell>{routeElement}</AdminShell>
+      </>
+    );
   }
 
   // 2. Unified Customer Sidebar Workspace (Guest + Logged-in seamless!)
-  return <CustomerShell>{routeElement}</CustomerShell>;
+  return (
+    <>
+      <SeoMetadata />
+      <CustomerShell>{routeElement}</CustomerShell>
+    </>
+  );
 }

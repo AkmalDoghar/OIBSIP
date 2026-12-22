@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import api, { errMsg, rupees } from '../services/api';
 import OrderTracker from '../components/OrderTracker';
@@ -6,24 +6,76 @@ import Modal from '../components/Modal';
 import SearchToolbar from '../components/SearchToolbar';
 import Spinner from '../components/Spinner';
 
+const POLL_MS = 30000;
+const PAGE_SIZE = 10;
+
 export default function MyOrders() {
   const [orders, setOrders] = useState(null);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0, hasActiveOrders: false });
   const [error, setError] = useState('');
   const [reviewOrder, setReviewOrder] = useState(null);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [msg, setMsg] = useState('');
+  const requestId = useRef(0);
 
-  const load = useCallback(() => {
-    api.get('/orders/my').then((r) => setOrders(r.data.data)).catch((e) => setError(errMsg(e)));
-  }, []);
+  const load = useCallback(async () => {
+    const currentRequestId = ++requestId.current;
+    try {
+      const { data } = await api.get('/orders/my', {
+        params: { page, limit: PAGE_SIZE, search: debouncedSearch || undefined },
+      });
+      if (currentRequestId !== requestId.current) return;
+      setOrders(data.data);
+      setPagination(data.pagination || {
+        page,
+        pages: 1,
+        total: data.data.length,
+        hasActiveOrders: data.data.some((order) => order.status !== 'Sent to Delivery'),
+      });
+      setError('');
+    } catch (e) {
+      if (currentRequestId === requestId.current) setError(errMsg(e));
+    }
+  }, [page, debouncedSearch]);
 
   useEffect(() => {
     load();
-    const t = setInterval(load, 5000);
-    return () => clearInterval(t);
   }, [load]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setPage(1);
+      setDebouncedSearch(search.trim());
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  const shouldPoll = page === 1
+    && !search.trim()
+    && !debouncedSearch
+    && (orders === null || pagination.hasActiveOrders);
+
+  useEffect(() => {
+    if (!shouldPoll) return undefined;
+
+    const refreshVisibleOrders = () => {
+      if (document.visibilityState === 'visible') load();
+    };
+    const timer = window.setInterval(refreshVisibleOrders, POLL_MS);
+    document.addEventListener('visibilitychange', refreshVisibleOrders);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshVisibleOrders);
+    };
+  }, [load, shouldPoll]);
+
+  useEffect(() => () => {
+    requestId.current += 1;
+  }, []);
 
   const submitReview = async (e) => {
     e.preventDefault();
@@ -37,22 +89,6 @@ export default function MyOrders() {
       setError(errMsg(err));
     }
   };
-
-  const filteredOrders = useMemo(() => {
-    if (!orders) return [];
-    const q = search.trim().toLowerCase();
-    return orders.filter((o) => {
-      if (!q) return true;
-      const itemsText = Array.isArray(o.cartItems) && o.cartItems.length > 0
-        ? o.cartItems.map((c) => c.name).join(' ').toLowerCase()
-        : '';
-      return (
-        o._id.toLowerCase().includes(q) ||
-        (o.status || '').toLowerCase().includes(q) ||
-        itemsText.includes(q)
-      );
-    });
-  }, [orders, search]);
 
   return (
     <div className="page-stack">
@@ -68,7 +104,7 @@ export default function MyOrders() {
         value={search}
         onChange={setSearch}
         placeholder="Search your orders by #ID, pizza name, or delivery status..."
-        countLabel={orders ? `${filteredOrders.length} orders` : undefined}
+        countLabel={orders ? `${pagination.total} orders` : undefined}
       />
 
       {error && <div className="alert error" role="alert">{error}</div>}
@@ -76,11 +112,11 @@ export default function MyOrders() {
 
       {!orders ? (
         <Spinner label="Loading your order history" />
-      ) : filteredOrders.length === 0 ? (
+      ) : orders.length === 0 ? (
         <p className="empty">No matching orders found.</p>
       ) : (
         <div className="page-stack mobile-scroll-box" style={{ gap: '1rem' }}>
-        {filteredOrders.map((o) => {
+        {orders.map((o) => {
           const summary = Array.isArray(o.cartItems) && o.cartItems.length > 0
             ? o.cartItems.map((c) => `${c.quantity}× ${c.name}`).join(', ')
             : [o.items.base.name, o.items.sauce.name, o.items.cheese.name].join(' · ');
@@ -108,6 +144,28 @@ export default function MyOrders() {
             </article>
           );
         })}
+        </div>
+      )}
+
+      {orders && pagination.pages > 1 && (
+        <div className="row center-row" aria-label="Order history pagination">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => setPage((current) => Math.max(1, current - 1))}
+            disabled={page <= 1}
+          >
+            Previous
+          </button>
+          <span className="muted small">Page {pagination.page} of {pagination.pages}</span>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => setPage((current) => Math.min(pagination.pages, current + 1))}
+            disabled={page >= pagination.pages}
+          >
+            Next
+          </button>
         </div>
       )}
 

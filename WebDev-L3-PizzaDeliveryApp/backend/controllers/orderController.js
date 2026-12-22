@@ -7,7 +7,9 @@ const { computeDiscount } = require('./couponController');
 const { ApiError, asyncHandler, ok } = require('../utils/helpers');
 
 const STATUSES = ['Order Received', 'In Kitchen', 'Sent to Delivery'];
+const ACTIVE_STATUSES = ['Order Received', 'In Kitchen'];
 const snap = (i) => ({ inventory: i._id, name: i.name, price: i.price });
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const findOne = async (id, category, requiredQty = 1) => {
   if (!mongoose.isValidObjectId(id)) throw new ApiError(400, `Choose a valid ${category}.`);
@@ -111,8 +113,61 @@ exports.createOrder = asyncHandler(async (req, res) => {
 });
 
 exports.myOrders = asyncHandler(async (req, res) => {
-  const orders = await Order.find({ user: req.user._id, paymentStatus: 'Paid' }).sort({ createdAt: -1 });
-  ok(res, orders);
+  const requestedPage = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const requestedLimit = Number.parseInt(req.query.limit, 10) || 10;
+  const limit = Math.min(50, Math.max(1, requestedLimit));
+  const search = typeof req.query.search === 'string'
+    ? req.query.search.trim().replace(/^#/, '').slice(0, 80)
+    : '';
+  const filter = { user: req.user._id, paymentStatus: 'Paid' };
+
+  if (search) {
+    const escapedSearch = escapeRegex(search);
+    const searchRegex = new RegExp(escapedSearch, 'i');
+    const searchTerms = [
+      { status: searchRegex },
+      { 'cartItems.name': searchRegex },
+      { 'items.base.name': searchRegex },
+      { 'items.sauce.name': searchRegex },
+      { 'items.cheese.name': searchRegex },
+    ];
+
+    if (/^[a-f\d]{1,24}$/i.test(search)) {
+      searchTerms.push({
+        $expr: {
+          $regexMatch: {
+            input: { $toString: '$_id' },
+            regex: escapedSearch,
+            options: 'i',
+          },
+        },
+      });
+    }
+
+    filter.$or = searchTerms;
+  }
+
+  const total = await Order.countDocuments(filter);
+  const pages = Math.max(1, Math.ceil(total / limit));
+  const page = Math.min(requestedPage, pages);
+  const orders = await Order.find(filter)
+    .sort({ createdAt: -1, _id: -1 })
+    .skip((page - 1) * limit)
+    .limit(limit)
+    .lean();
+
+  res.json({
+    success: true,
+    message: 'OK',
+    data: orders,
+    pagination: {
+      page,
+      limit,
+      total,
+      pages,
+      hasActiveOrders: orders.some((order) => ACTIVE_STATUSES.includes(order.status)),
+    },
+  });
 });
 
 exports.getOrder = asyncHandler(async (req, res) => {
