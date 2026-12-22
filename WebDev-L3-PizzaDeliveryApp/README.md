@@ -88,6 +88,8 @@ Add images to `screenshots/` and link them here.
 
 The root `vercel.json` declares two services: `backend` (Express) and `frontend` (Vite). The shared domain routes `/api/*` to the backend and all other paths to the frontend. Existing pizza images use `/images/...` assets served by the frontend. Local disk is not persistent on Vercel, so admin uploads require Cloudinary.
 
+The frontend's `vercel.json` rewrites direct page requests to `index.html` so React Router paths such as `/admin/login` and `/order` work when opened or refreshed directly.
+
 Before deploying:
 
 1. Rotate any credentials that were ever committed in an environment example. Keep secrets out of Git and enter them only in Vercel's environment settings.
