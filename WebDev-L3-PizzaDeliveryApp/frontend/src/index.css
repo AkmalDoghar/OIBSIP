@@ -2369,7 +2369,8 @@ tr.low td { background: rgba(255, 87, 51, 0.12); }
   background:
     radial-gradient(650px 260px at 8% 0%, rgba(255, 87, 51, 0.24), transparent 60%),
     radial-gradient(480px 260px at 92% 90%, rgba(255, 183, 3, 0.18), transparent 62%),
-    var(--bg-hero);
+    linear-gradient(90deg, rgba(20, 18, 24, 0.96) 0%, rgba(20, 18, 24, 0.92) 38%, rgba(20, 18, 24, 0.68) 68%, rgba(20, 18, 24, 0.48) 100%),
+    url('/images/hero-pizza.jpg') center / cover no-repeat;
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #F7F4EF;
   box-shadow: var(--shadow-md);
