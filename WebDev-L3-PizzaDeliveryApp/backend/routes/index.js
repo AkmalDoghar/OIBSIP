@@ -27,6 +27,12 @@ const paymentLimiter = createRateLimiter({
   message: 'Too many payment requests. Please wait a moment.',
 });
 
+const contactLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: 'Too many contact messages sent. Please try again in a few minutes.',
+});
+
 const cachePublic = (seconds) => (req, res, next) => {
   res.set('Cache-Control', `public, max-age=0, s-maxage=${seconds}, stale-while-revalidate=${seconds * 2}`);
   next();
@@ -71,7 +77,7 @@ router.get('/orders/track/:code', order.trackOrderPublic);
 router.get('/reviews', cachePublic(60), review.getPublicReviews);
 router.get('/store/stats', cachePublic(30), admin.getStoreStats);
 router.get('/store/info', cachePublic(60), contact.getStoreInfo);
-router.post('/contact', contact.submitContact);
+router.post('/contact', contactLimiter, contact.submitContact);
 
 // Customer Protected
 router.post('/coupons/validate', protect, coupon.validateCoupon);
@@ -83,6 +89,7 @@ router.post('/reviews', protect, review.createReview);
 // Payment
 router.post('/payment/create-order', protect, paymentLimiter, pay.createPaymentOrder);
 router.post('/payment/verify', protect, paymentLimiter, pay.verifyPayment);
+router.post('/payment/fail', protect, paymentLimiter, pay.failPayment);
 
 // Admin Management
 router.get('/admin/overview', protect, adminOnly, admin.getOverview);
@@ -116,6 +123,9 @@ router.delete('/admin/messages/:id', protect, adminOnly, contact.deleteMessage);
 
 router.get('/orders/admin/all', protect, adminOnly, order.allOrders);
 router.patch('/orders/:id/status', protect, adminOnly, order.updateStatus);
+router.patch('/orders/:id/archive', protect, adminOnly, order.archiveOrder);
+router.patch('/orders/:id/restore', protect, adminOnly, order.restoreOrder);
+router.delete('/orders/:id', protect, adminOnly, order.deleteOrder);
 
 router.get('/inventory', protect, adminOnly, inv.list);
 router.patch('/inventory/:id', protect, adminOnly, inv.update);

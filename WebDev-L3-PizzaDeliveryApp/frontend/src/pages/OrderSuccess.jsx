@@ -22,22 +22,32 @@ export default function OrderSuccess() {
 
   return (
     <div className="card narrow">
-      <span className="section-kicker">ORDER STATUS</span>
+      <span className="section-kicker">ORDER RECEIPT</span>
       <h1>{order.paymentStatus === 'Paid' ? 'Order Confirmed!' : 'Payment not confirmed'}</h1>
       <p>
-        <strong>Order #{order._id.slice(-6)}</strong> · {rupees(order.totalPrice)}
+        <strong>Order #{order._id.slice(-6)}</strong> &bull; {rupees(order.totalPrice)}
       </p>
       <p className="muted small">{summaryText}</p>
+
       {order.paymentStatus === 'Paid' ? (
         <>
+          <div className="sandbox-details">
+            <div><span>Payment Status</span><strong style={{ color: 'var(--basil)' }}>Paid ({order.paymentMethod === 'razorpay' ? 'Razorpay' : 'Razorpay Test Mode'})</strong></div>
+            {order.razorpayPaymentId && <div><span>Payment ID</span><code>{order.razorpayPaymentId}</code></div>}
+            <div><span>Estimated Delivery</span><strong>~{order.estimatedMinutes || 30} mins</strong></div>
+          </div>
           <OrderTracker status={order.status} />
-          <p className="muted">We update this status live on your dashboard.</p>
+          <p className="muted small" style={{ marginTop: '0.8rem' }}>
+            We update your kitchen &amp; delivery status live on your dashboard and tracker.
+          </p>
         </>
       ) : (
         <div className="alert error">We could not confirm the payment for this order.</div>
       )}
-      <div className="row">
-        <Link to="/dashboard" className="btn">Track on Dashboard</Link>
+
+      <div className="row" style={{ marginTop: '1rem' }}>
+        <Link to={`/track?id=${order._id.slice(-6)}`} className="btn">Track Live Order →</Link>
+        <Link to="/" className="btn btn-ghost">Dashboard</Link>
         <Link to="/order" className="btn btn-ghost">Order More</Link>
       </div>
     </div>

@@ -1,105 +1,77 @@
 # Ovenly - Pizza Delivery Full-Stack App
 
-Oasis Infobyte SIP, Web Development Level 3. A MERN pizza ordering and inventory platform with separate customer and admin sides, Razorpay test payments, live order status and automated low-stock emails.
+Oasis Infobyte SIP, Web Development Level 3. A MERN pizza ordering, live tracking, and inventory management platform with separate Customer and Admin consoles, Dual-Mode Gourmet theme (Dark + Light), Razorpay test mode checkout, and automated low-stock email alerts.
 
 ## Features
-**Customer**
-- Registration with email verification, JWT login, forgot/reset password by email link
-- Dashboard with ready-made pizzas and your orders
-- 4-step custom pizza builder: base (5) > sauce (5) > cheese > vegetables (multi-select)
-- Order summary, then Razorpay checkout (test mode)
-- Live order status (Order Received > In Kitchen > Sent to Delivery), refreshed every 5 seconds
+**Customer Side**
+- Bento Dashboard on `/` seamlessly adapting for both Guests and Logged-in Members
+- Registration with email verification, JWT login, and forgot/reset password flow
+- Our Menu grouped by category with search, custom price support, and instant Add-to-Cart toast
+- 4-step Custom Pizza Builder: base (5) → sauce (5) → cheese (4) → vegetables (multi-select)
+- Cart & Order Summary with live coupon code validation (`WELCOME20`, `OVEN15`, `FEAST30`)
+- Razorpay Checkout integration (supports official `rzp_test_...` keys + built-in Razorpay Test Mode Simulator with Success / Failure triggers)
+- Real-time order status tracker (`Order Received → In Kitchen → Sent to Delivery`) on Dashboard, My Orders, and Track Order
+- Contact Support inbox submission (`POST /api/contact`) & verified customer reviews (`POST /api/reviews`)
 
-**Admin**
-- Separate login at `/admin/login` (admins cannot be created through sign-up)
-- Inventory dashboard with low-stock highlighting and manual updates of quantity, alert threshold and price
-- Stock drops automatically after each paid order
-- Hourly low-stock email alerts (node-cron locally; Vercel Schedule in production)
-- Order management panel to change each order's status
+**Admin Console** (type `admin` in the top search bar or open `/admin/login`)
+- Separate Admin JWT authentication (`role: 'admin'`)
+- Executive Dashboard synced with MongoDB (`ovenly_pizza`): live Revenue, Paid Orders, 7-Day Sales SVG Chart, Order Status Donut Chart, Top Selling Pizzas, and Low-Stock Watchlist
+- Order & Payment Monitor: view Paid / Pending / Failed status badges, update delivery stages, and archive completed orders to **Order History** (with Restore & Permanent Delete)
+- Menu Studio & Category Directory: upload pizza photos (`/uploads`), paste image URLs, set custom selling prices, edit existing pizzas in a sticky modal, and browse full category-wise tables
+- Inventory Dashboard with manual updates (`quantity`, `threshold`, `price`), automatic atomic stock decrement on payment, and hourly low-stock email alerts (`node-cron`)
+- Delivery Dispatch, Customer Directory, Coupons Manager, Analytics, Store Settings, and Customer Inbox + Reviews moderation
 
-## Tech stack
-React (Vite), React Router, Axios, plain CSS / Node.js, Express / MongoDB + Mongoose / JWT, bcryptjs / Nodemailer, node-cron / Razorpay (test mode)
+## Tech Stack
+- **Frontend:** React 18 (Vite), React Router v6, Axios, custom responsive CSS (Dual-Mode Dark/Light)
+- **Backend:** Node.js, Express.js, MongoDB + Mongoose (`ovenly_pizza`), JWT, bcryptjs, Nodemailer, node-cron, Razorpay
 
-## Folder structure
-```
+## Folder Structure
+```text
 WebDev-L3-PizzaDeliveryApp/
+├── package.json          # Root one-command launcher (`npm run dev`)
+├── start-dev.js
 ├── README.md
 ├── screenshots/
-├── backend/   config, models, controllers, routes, middleware, jobs, scripts, utils, app.js, server.js
-└── frontend/  src/{components,pages,pages/Admin,context,services}
+├── backend/              # config, models, controllers, routes, middleware, jobs, scripts, tests, uploads
+└── frontend/             # src/{components,pages,pages/Admin,context,services}
 ```
 
-## Setup
-You need Node 18+, a MongoDB Atlas (free) connection string, Razorpay test keys, and optionally a Gmail App Password.
+## Quick Local Setup
+You need Node 18+ and a MongoDB Atlas (or local MongoDB) connection string.
 
-**Backend**
-```
+1. **Install dependencies**
+   ```bash
+   cd backend && npm install
+   cd ../frontend && npm install
+   ```
+2. **Configure environment (`backend/.env`)**
+   ```bash
+   cp backend/.env.example backend/.env
+   ```
+   Fill in `MONGO_URI`, `JWT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` inside `backend/.env`. (Leave `RAZORPAY_KEY_ID` as the placeholder to use the built-in Razorpay Test Mode Simulator locally, or paste your real `rzp_test_...` keys.)
+3. **Seed database (`ovenly_pizza`)**
+   ```bash
+   npm run seed
+   ```
+4. **Run Frontend + Backend together** (from `WebDev-L3-PizzaDeliveryApp/`)
+   ```bash
+   npm run dev
+   ```
+   - Frontend: `http://localhost:5173`
+   - Backend API: `http://localhost:5000`
+
+## Testing
+```bash
 cd backend
-npm install
-cp .env.example .env      # fill in the values below
-npm run seed              # requires ADMIN_EMAIL / ADMIN_PASSWORD; seeds inventory + pizzas too
-npm run dev
+npm test
 ```
-**Frontend**
-```
+
+```bash
 cd frontend
-npm install
-cp .env.example .env      # VITE_API_URL=/api
-npm run dev               # http://localhost:5173
+npm run build
 ```
-
-## Environment variables (backend/.env)
-| Variable | Purpose |
-|---|---|
-| MONGO_URI | MongoDB connection string |
-| JWT_SECRET | Long random string for signing tokens |
-| CLIENT_URL | Frontend URL (CORS + email links), default http://localhost:5173 |
-| EMAIL_USER / EMAIL_PASS | Gmail address and App Password. Empty values are allowed only for local development, where links are printed to the backend console |
-| ADMIN_ALERT_EMAIL | Receiver of low-stock alerts (defaults to EMAIL_USER) |
-| RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET | Razorpay API keys for the intended test/live mode |
-| STOCK_THRESHOLD | Default alert threshold used by the seed |
-| ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD | Used only by `npm run seed` |
-| CLOUDINARY_URL | Persistent storage for pizza uploads in deployed environments |
-| CRON_SECRET | Secret used to authorize the scheduled stock-alert endpoint |
-
-Never commit `.env`. Only `.env.example` is tracked.
-
-## Admin account
-`npm run seed` requires `ADMIN_EMAIL` and `ADMIN_PASSWORD` to be set explicitly. Use a unique strong password, seed only through a trusted environment, and log in at `/admin/login`.
-
-## Testing Razorpay
-Use test keys. At checkout choose Card and enter `4111 1111 1111 1111`, any future expiry, any CVV, any name. If an OTP page appears, pick **Success**. UPI test ID `success@razorpay` also works. Choosing failure leaves the order unpaid and the stock untouched.
-
-## Testing the full flow
-1. Register, open the verification link from email (or the local backend console), verify, log in.
-2. Build a pizza, review the summary, pay with a test card.
-3. In another browser/window log in as admin and open Orders; change the status.
-4. On the customer dashboard the status updates within 5 seconds.
-5. In Inventory the used items have dropped by 1. Set an item's threshold above its quantity and click "Send low-stock email now" (the hourly job does the same).
-
-## Screenshots
-Add images to `screenshots/` and link them here.
 
 ## Notes
-- Prices are computed on the server from inventory prices, never trusted from the browser.
-- Payment is confirmed only after the Razorpay signature is verified on the server.
-
-## Vercel deployment
-
-The root `vercel.json` declares two services: `backend` (Express) and `frontend` (Vite). The shared domain routes `/api/*` to the backend and all other paths to the frontend. Existing pizza images use `/images/...` assets served by the frontend. Local disk is not persistent on Vercel, so admin uploads require Cloudinary.
-
-The frontend service's rewrite in the root `vercel.json` sends direct page requests to `index.html`, so React Router paths such as `/admin/login` and `/order` work when opened or refreshed directly.
-
-Before deploying:
-
-1. Rotate any credentials that were ever committed in an environment example. Keep secrets out of Git and enter them only in Vercel's environment settings.
-2. Configure MongoDB Atlas with a least-privilege application user and suitable network access, then set `MONGO_URI` and a strong `JWT_SECRET` in Vercel.
-3. Set `CLIENT_URL` to the deployed frontend origin. Configure `EMAIL_USER`, `EMAIL_PASS`, and optionally `ADMIN_ALERT_EMAIL`; deployed email links are not logged as a fallback.
-4. Configure `CLOUDINARY_URL` for future admin uploads. The current five pizza records use `/images/...` assets, so they need no image migration. If the database later contains `/uploads/...` image values, restore their source files and use `npm run migrate:uploads` from `backend` before routing those legacy URLs.
-5. Set valid Razorpay credentials for the desired mode using `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Fake sandbox payments are local-development-only.
-6. Set a random `CRON_SECRET` of at least 16 characters for the protected hourly stock alert. The schedule may run with Vercel's configured timing window; verify its execution in the Vercel dashboard.
-7. Seed the admin with explicit `ADMIN_EMAIL` and `ADMIN_PASSWORD` in a trusted, one-time environment. Do not expose seed-only values to the frontend.
-8. Test preview and production environment variables, authentication/email links, uploads, menu images, payment verification, admin workflows, and stock-alert execution before switching live traffic.
-9. After deployment, add the production domain to Google Search Console and submit `/sitemap.xml`. For local pizza-delivery searches, create and verify a Google Business Profile using the real business address or service area, phone, and opening hours.
-
-No deployment or GitHub push is performed by this project setup.
+- `.env.example` contains placeholders only; never commit `backend/.env`.
+- Prices are calculated/verified on the server from MongoDB inventory/catalog records, never trusted from the browser.
+- Payment confirmation verifies HMAC-SHA256 signatures before marking an order `Paid` and decrementing inventory atomically.

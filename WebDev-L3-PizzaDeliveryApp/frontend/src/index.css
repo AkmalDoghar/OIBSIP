@@ -4193,6 +4193,113 @@ tr.low td { background: rgba(255, 87, 51, 0.12); }
   }
 }
 
+/* =========================================================
+   RAZORPAY TEST MODE CHECKOUT MODAL
+   ========================================================= */
+
+.rzp-modal {
+  max-width: 470px;
+  border-top: 4px solid #3395ff;
+}
+
+.rzp-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 0.9rem;
+}
+
+.rzp-modal-head h2 {
+  margin: 0.25rem 0 0;
+  font-size: 1.25rem;
+}
+
+.rzp-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(51, 149, 255, 0.16);
+  color: #60a5fa;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.rzp-amount {
+  font-family: var(--font-head);
+  font-size: 1.45rem;
+  color: var(--gold);
+}
+
+.rzp-method-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 0.9rem;
+}
+
+.rzp-tab {
+  padding: 7px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg-input);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rzp-tab.active {
+  border-color: #3395ff;
+  background: rgba(51, 149, 255, 0.15);
+  color: var(--ink);
+}
+
+.rzp-actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr auto;
+  gap: 8px;
+}
+
+.btn-rzp-success {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  box-shadow: 0 8px 18px rgba(22, 163, 74, 0.28);
+}
+
+.pay-cell-stack {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+}
+
+.btn-action-edit:disabled,
+.btn-action-delete:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 640px) {
+  .pay-cell-stack {
+    justify-items: end;
+  }
+}
+
+@media (max-width: 500px) {
+  .rzp-method-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rzp-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .rzp-actions .btn-ghost {
+    grid-column: span 2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

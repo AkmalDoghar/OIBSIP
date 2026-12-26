@@ -51,10 +51,13 @@ const orderSchema = new Schema(
     paymentMethod: { type: String, enum: ['razorpay', 'sandbox'], default: 'razorpay' },
     razorpayOrderId: String,
     razorpayPaymentId: String,
+    adminArchived: { type: Boolean, default: false },
+    archivedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
 
 orderSchema.index({ user: 1, paymentStatus: 1, createdAt: -1, _id: -1 });
+orderSchema.index({ adminArchived: 1, paymentStatus: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Order', orderSchema);

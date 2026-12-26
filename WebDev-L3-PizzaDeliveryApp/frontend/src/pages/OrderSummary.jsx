@@ -18,8 +18,13 @@ export default function OrderSummary() {
   const [error, setError] = useState('');
   const [paying, setPaying] = useState(false);
   const [sandboxModal, setSandboxModal] = useState(null);
+  const [payMethod, setPayMethod] = useState('upi');
   const [address, setAddress] = useState({ street: '', city: '', phone: '', notes: '' });
   const orderIdRef = useRef(null);
+
+  useEffect(() => {
+    orderIdRef.current = null;
+  }, [address, cartItems, appliedCoupon]);
 
   useEffect(() => {
     Promise.all([api.get('/pizzas/options'), api.get('/pizzas')])
@@ -193,6 +198,17 @@ export default function OrderSummary() {
     }
   };
 
+  const failSandboxPayment = async () => {
+    if (!sandboxModal) return;
+    setPaying(true);
+    try {
+      await api.post('/payment/fail', { orderId: sandboxModal.orderId });
+    } catch {}
+    setSandboxModal(null);
+    setPaying(false);
+    setError('Test payment failed (simulated). Click Pay to retry.');
+  };
+
   return (
     <div className="page-stack">
       <section className="page-head">
@@ -260,7 +276,7 @@ export default function OrderSummary() {
           </div>
 
           <button type="submit" className="btn btn-full" disabled={paying || Boolean(unavailableLine)}>
-            {paying ? 'Initializing Secure Payment…' : `Pay ${rupees(total)} Now`}
+            {paying ? 'Opening Razorpay Checkout…' : `Pay ${rupees(total)} via Razorpay (Test Mode) →`}
           </button>
         </form>
 
@@ -297,30 +313,69 @@ export default function OrderSummary() {
         </aside>
       </div>
 
-      {/* Secure Test Sandbox Gateway Modal (used when Razorpay keys are placeholders) */}
+      {/* Razorpay Test Mode Checkout Modal (used when live/test Razorpay keys are placeholders) */}
       <Modal
         open={Boolean(sandboxModal)}
         labelledBy="sandboxPayTitle"
         onClose={() => { if (!paying) setSandboxModal(null); }}
       >
         {sandboxModal && (
-          <div className="card modal-box">
-            <span className="section-kicker">RAZORPAY TEST SANDBOX</span>
-            <h2 id="sandboxPayTitle">Confirm Test Payment</h2>
-            <p className="muted small">
-              Live Razorpay keys are not set in <code>.env</code>, so Ovenly is running its verified HMAC-SHA256 Test Gateway.
-            </p>
+          <div className="card modal-box rzp-modal">
+            <div className="rzp-modal-head">
+              <div>
+                <span className="rzp-badge">RAZORPAY TEST MODE</span>
+                <h2 id="sandboxPayTitle">Ovenly Pizza Checkout</h2>
+              </div>
+              <strong className="rzp-amount">{rupees(sandboxModal.amount / 100)}</strong>
+            </div>
+
+            <div className="rzp-method-tabs" role="tablist" aria-label="Test payment methods">
+              {[
+                ['upi', 'UPI / QR'],
+                ['card', 'Test Card'],
+                ['netbanking', 'Netbanking'],
+                ['wallet', 'Wallet'],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={payMethod === id}
+                  className={`rzp-tab ${payMethod === id ? 'active' : ''}`}
+                  onClick={() => setPayMethod(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
             <div className="sandbox-details">
               <div><span>Gateway Order ID</span><code>{sandboxModal.razorpayOrderId}</code></div>
               <div><span>Customer</span><strong>{user.name} ({user.email})</strong></div>
-              <div><span>Amount</span><strong>{rupees(sandboxModal.amount / 100)}</strong></div>
+              <div>
+                <span>Test Instrument</span>
+                <strong>
+                  {payMethod === 'upi' && 'success@razorpay (UPI)'}
+                  {payMethod === 'card' && 'Visa 4111 •••• •••• 1111'}
+                  {payMethod === 'netbanking' && 'HDFC / SBI Test Bank'}
+                  {payMethod === 'wallet' && 'Paytm / Freecharge Test'}
+                </strong>
+              </div>
             </div>
-            <div className="row">
-              <button type="button" className="btn btn-ghost" onClick={() => setSandboxModal(null)} disabled={paying}>
-                Cancel
+
+            <p className="muted small" style={{ marginBottom: '0.9rem' }}>
+              Razorpay Test Mode active: click <strong>Success</strong> to verify HMAC-SHA256 signature, confirm the order, and update kitchen stock.
+            </p>
+
+            <div className="rzp-actions">
+              <button type="button" className="btn btn-rzp-success" onClick={confirmSandboxPayment} disabled={paying}>
+                {paying ? 'Confirming…' : 'Success'}
               </button>
-              <button type="button" className="btn" onClick={confirmSandboxPayment} disabled={paying}>
-                {paying ? 'Verifying Signature…' : 'Simulate Success & Pay'}
+              <button type="button" className="btn-action-delete" onClick={failSandboxPayment} disabled={paying}>
+                Failure
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm-card" onClick={() => setSandboxModal(null)} disabled={paying}>
+                Cancel
               </button>
             </div>
           </div>

@@ -105,33 +105,64 @@ exports.verifyPayment = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'Payment verification failed.');
   }
 
+  // Aggregate total required quantity per ingredient so we decrement atomically with rollback protection.
+  const lines = Array.isArray(order.cartItems) && order.cartItems.length > 0
+    ? order.cartItems
+    : [{ quantity: 1, ...order.items }];
+
+  const requiredById = new Map();
+  for (const line of lines) {
+    const qty = Math.max(1, line.quantity || 1);
+    const ids = [
+      line.base?.inventory,
+      line.sauce?.inventory,
+      line.cheese?.inventory,
+      ...(line.vegetables || []).map((v) => v?.inventory),
+    ].filter(Boolean);
+    for (const id of ids) {
+      const key = String(id);
+      requiredById.set(key, (requiredById.get(key) || 0) + qty);
+    }
+  }
+
+  const decremented = [];
+  for (const [id, qty] of requiredById.entries()) {
+    const updated = await Inventory.findOneAndUpdate(
+      { _id: id, quantity: { $gte: qty } },
+      { $inc: { quantity: -qty } },
+      { new: true }
+    );
+    if (!updated) {
+      for (const prev of decremented) {
+        await Inventory.updateOne({ _id: prev.id }, { $inc: { quantity: prev.qty } });
+      }
+      await Order.updateOne({ _id: order._id, paymentStatus: { $ne: 'Paid' } }, { paymentStatus: 'Failed' });
+      throw new ApiError(409, 'One or more ingredients ran out of stock before payment completed.');
+    }
+    decremented.push({ id, qty });
+  }
+
   const paid = await Order.findOneAndUpdate(
     { _id: order._id, paymentStatus: { $ne: 'Paid' } },
     { paymentStatus: 'Paid', razorpayPaymentId: razorpay_payment_id },
     { new: true }
   );
 
-  if (paid) {
-    const lines = Array.isArray(order.cartItems) && order.cartItems.length > 0
-      ? order.cartItems
-      : [{ quantity: 1, ...order.items }];
-
-    for (const line of lines) {
-      const qty = Math.max(1, line.quantity || 1);
-      const ids = [
-        line.base.inventory,
-        line.sauce.inventory,
-        line.cheese.inventory,
-        ...(line.vegetables || []).map((v) => v.inventory),
-      ];
-      for (const id of ids) {
-        await Inventory.updateOne(
-          { _id: id, quantity: { $gte: qty } },
-          { $inc: { quantity: -qty } }
-        );
-      }
+  if (!paid) {
+    for (const prev of decremented) {
+      await Inventory.updateOne({ _id: prev.id }, { $inc: { quantity: prev.qty } });
     }
   }
 
   ok(res, paid || order, 'Payment successful. Your order is confirmed.');
+});
+
+exports.failPayment = asyncHandler(async (req, res) => {
+  const order = await loadOwnOrder(req.body.orderId, req.user._id);
+  if (order.paymentStatus === 'Paid') {
+    throw new ApiError(400, 'This order is already paid.');
+  }
+  order.paymentStatus = 'Failed';
+  await order.save();
+  ok(res, order, 'Test payment marked as failed. You can retry checkout anytime.');
 });

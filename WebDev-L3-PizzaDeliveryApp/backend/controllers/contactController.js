@@ -4,6 +4,14 @@ const Setting = require('../models/Setting');
 const { sendMail } = require('../config/mailer');
 const { ApiError, asyncHandler, ok, isEmail } = require('../utils/helpers');
 
+const escapeHtml = (value) =>
+  String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 exports.getStoreInfo = asyncHandler(async (req, res) => {
   let setting = await Setting.findOne({ key: 'global' });
   if (!setting) {
@@ -44,7 +52,7 @@ exports.submitContact = asyncHandler(async (req, res) => {
     sendMail({
       to: adminEmail,
       subject: `Ovenly Contact: ${doc.subject} — from ${doc.name}`,
-      html: `<p><strong>From:</strong> ${doc.name} (${doc.email})</p><p><strong>Subject:</strong> ${doc.subject}</p><p>${doc.message}</p>`,
+      html: `<p><strong>From:</strong> ${escapeHtml(doc.name)} (${escapeHtml(doc.email)})</p><p><strong>Subject:</strong> ${escapeHtml(doc.subject)}</p><p>${escapeHtml(doc.message).replace(/\n/g, '<br>')}</p>`,
     }).catch(() => {});
   }
 

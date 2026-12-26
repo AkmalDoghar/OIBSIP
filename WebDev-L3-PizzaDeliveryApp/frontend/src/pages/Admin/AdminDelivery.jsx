@@ -98,7 +98,11 @@ export default function AdminDelivery() {
                       min="5"
                       max="120"
                       defaultValue={o.estimatedMinutes || 30}
-                      onBlur={(e) => updateDelivery(o._id, { estimatedMinutes: Number(e.target.value) })}
+                      onBlur={(e) => {
+                        const nextVal = Number(e.target.value);
+                        if (!Number.isFinite(nextVal) || nextVal === (o.estimatedMinutes || 30)) return;
+                        updateDelivery(o._id, { estimatedMinutes: nextVal });
+                      }}
                     />
                   </td>
                   <td data-label="Status">

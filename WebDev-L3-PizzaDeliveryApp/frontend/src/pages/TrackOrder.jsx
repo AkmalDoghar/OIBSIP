@@ -11,22 +11,27 @@ export default function TrackOrder() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const lookup = async (targetCode) => {
+  const lookup = async (targetCode, { silent = false } = {}) => {
     const clean = String(targetCode || '').trim();
     if (clean.length < 6) {
       setError('Enter at least the last 6 characters of your Order ID (e.g. a1b2c3).');
       return;
     }
-    setError('');
-    setBusy(true);
+    if (!silent) {
+      setError('');
+      setBusy(true);
+    }
     try {
       const { data } = await api.get(`/orders/track/${encodeURIComponent(clean)}`);
       setOrder(data.data);
+      setError('');
     } catch (err) {
-      setOrder(null);
-      setError(errMsg(err));
+      if (!silent) {
+        setOrder(null);
+        setError(errMsg(err));
+      }
     } finally {
-      setBusy(false);
+      if (!silent) setBusy(false);
     }
   };
 
@@ -34,6 +39,16 @@ export default function TrackOrder() {
     const initial = params.get('id');
     if (initial) lookup(initial);
   }, [params]);
+
+  useEffect(() => {
+    if (!order?.shortId || order.status === 'Sent to Delivery') return undefined;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        lookup(order.shortId, { silent: true });
+      }
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [order?.shortId, order?.status]);
 
   const submit = (e) => {
     e.preventDefault();

@@ -212,7 +212,9 @@ exports.trackOrderPublic = asyncHandler(async (req, res) => {
 });
 
 exports.allOrders = asyncHandler(async (req, res) => {
-  const orders = await Order.find({ paymentStatus: 'Paid' })
+  const includeAll = req.query.includeAll === '1' || req.query.includeAll === 'true';
+  const filter = includeAll ? {} : { paymentStatus: 'Paid', adminArchived: { $ne: true } };
+  const orders = await Order.find(filter)
     .populate('user', 'name email')
     .sort({ createdAt: -1 });
   ok(res, orders);
@@ -242,4 +244,42 @@ exports.updateStatus = asyncHandler(async (req, res) => {
   ).populate('user', 'name email');
   if (!order) throw new ApiError(404, 'Paid order not found.');
   ok(res, order, 'Order updated.');
+});
+
+exports.archiveOrder = asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) throw new ApiError(400, 'Invalid order id.');
+  const existing = await Order.findById(req.params.id);
+  if (!existing) throw new ApiError(404, 'Order not found.');
+
+  if (existing.paymentStatus === 'Paid' && existing.status !== 'Sent to Delivery') {
+    throw new ApiError(400, 'Mark this paid order as "Sent to Delivery" before moving it to history.');
+  }
+
+  existing.adminArchived = true;
+  existing.archivedAt = new Date();
+  await existing.save();
+  const populated = await existing.populate('user', 'name email');
+  ok(res, populated, 'Order moved to Admin History.');
+});
+
+exports.restoreOrder = asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) throw new ApiError(400, 'Invalid order id.');
+  const order = await Order.findByIdAndUpdate(
+    req.params.id,
+    { adminArchived: false, archivedAt: null },
+    { new: true }
+  ).populate('user', 'name email');
+  if (!order) throw new ApiError(404, 'Order not found.');
+  ok(res, order, 'Order restored to active list.');
+});
+
+exports.deleteOrder = asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) throw new ApiError(400, 'Invalid order id.');
+  const existing = await Order.findById(req.params.id);
+  if (!existing) throw new ApiError(404, 'Order not found.');
+  if (!existing.adminArchived && existing.paymentStatus === 'Paid') {
+    throw new ApiError(400, 'Move completed paid orders to History first before deleting.');
+  }
+  await existing.deleteOne();
+  ok(res, null, 'Order deleted permanently.');
 });

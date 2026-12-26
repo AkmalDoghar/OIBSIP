@@ -1,27 +1,47 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import api, { errMsg, rupees } from '../services/api';
 
 export default function Cart() {
-  const { items, cartCount, cartSubtotal, appliedCoupon, setAppliedCoupon, updateQuantity, removeFromCart, clearCart } = useCart();
+  const { items, cartCount, appliedCoupon, setAppliedCoupon, updateQuantity, removeFromCart, clearCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
 
+  const [menuPizzas, setMenuPizzas] = useState([]);
   const [couponInput, setCouponInput] = useState(appliedCoupon?.code || '');
   const [couponMsg, setCouponMsg] = useState('');
   const [couponErr, setCouponErr] = useState('');
 
+  useEffect(() => {
+    api.get('/pizzas').then((r) => setMenuPizzas(r.data.data || [])).catch(() => {});
+  }, []);
+
+  const displayItems = useMemo(
+    () =>
+      items.map((item) => {
+        const match = item.pizzaId ? menuPizzas.find((mp) => mp._id === item.pizzaId) : null;
+        const unitPrice = match ? Number(match.price) : Number(item.unitPrice) || 0;
+        return { ...item, unitPrice };
+      }),
+    [items, menuPizzas]
+  );
+
+  const liveSubtotal = useMemo(
+    () => displayItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
+    [displayItems]
+  );
+
   const discountAmount = appliedCoupon
     ? (() => {
-        if (cartSubtotal < (appliedCoupon.minOrder || 0)) return 0;
-        const raw = Math.round((cartSubtotal * appliedCoupon.discountPercent) / 100);
+        if (liveSubtotal < (appliedCoupon.minOrder || 0)) return 0;
+        const raw = Math.round((liveSubtotal * appliedCoupon.discountPercent) / 100);
         return appliedCoupon.maxDiscount > 0 ? Math.min(raw, appliedCoupon.maxDiscount) : raw;
       })()
     : 0;
 
-  const finalTotal = Math.max(0, cartSubtotal - discountAmount);
+  const finalTotal = Math.max(0, liveSubtotal - discountAmount);
 
   const applyCoupon = async (e) => {
     e.preventDefault();
@@ -34,7 +54,7 @@ export default function Cart() {
       return;
     }
     try {
-      const { data } = await api.post('/coupons/validate', { code, subtotal: cartSubtotal });
+      const { data } = await api.post('/coupons/validate', { code, subtotal: liveSubtotal });
       setAppliedCoupon(data.data);
       setCouponMsg(data.message);
     } catch (err) {
@@ -77,7 +97,7 @@ export default function Cart() {
 
       <div className="cart-layout">
         <section className="cart-items-col mobile-scroll-box">
-          {items.map((item) => (
+          {displayItems.map((item) => (
             <article className="card cart-item" key={item.id}>
               <div className="cart-item-left">
                 <img src={item.image || '/images/pizza-margherita.jpg'} alt={item.name} className="cart-thumb" />
@@ -128,7 +148,7 @@ export default function Cart() {
           <dl className="totals-list">
             <div className="totals-row">
               <dt>Items ({cartCount})</dt>
-              <dd>{rupees(cartSubtotal)}</dd>
+              <dd>{rupees(liveSubtotal)}</dd>
             </div>
             {discountAmount > 0 && (
               <div className="totals-row" style={{ color: 'var(--basil)' }}>

@@ -90,6 +90,10 @@ export default function Dashboard() {
   if (user?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
 
   const handleAdd = (p) => {
+    if (!p?.base?._id || !p?.sauce?._id || !p?.cheese?._id) {
+      setError('This pizza is currently unavailable because one of its ingredients is missing.');
+      return;
+    }
     addToCart({
       pizzaId: p._id,
       name: p.name,
@@ -100,8 +104,8 @@ export default function Dashboard() {
       sauceName: p.sauce.name,
       cheeseId: p.cheese._id,
       cheeseName: p.cheese.name,
-      vegetableIds: p.vegetables.map((v) => v._id),
-      vegetableNames: p.vegetables.map((v) => v.name),
+      vegetableIds: (p.vegetables || []).map((v) => v._id),
+      vegetableNames: (p.vegetables || []).map((v) => v.name),
       unitPrice: p.price,
       quantity: 1,
     });
