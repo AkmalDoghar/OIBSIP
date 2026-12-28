@@ -7,6 +7,8 @@ const { ApiError, asyncHandler, ok } = require('../utils/helpers');
 
 const isProductionRuntime = () => Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production';
 
+const isTestCheckoutAllowed = () => !isProductionRuntime() || process.env.ALLOW_TEST_CHECKOUT === 'true';
+
 const isRealRazorpayConfigured = () => {
   const { RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET } = process.env;
   if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) return false;
@@ -33,8 +35,8 @@ const loadOwnOrder = async (id, userId) => {
 exports.createPaymentOrder = asyncHandler(async (req, res) => {
   const order = await loadOwnOrder(req.body.orderId, req.user._id);
   if (order.paymentStatus === 'Paid') throw new ApiError(400, 'This order is already paid.');
-  if (!isRealRazorpayConfigured() && isProductionRuntime()) {
-    throw new ApiError(503, 'Razorpay is not configured. Set valid Razorpay credentials before accepting payments.');
+  if (!isRealRazorpayConfigured() && !isTestCheckoutAllowed()) {
+    throw new ApiError(503, 'Razorpay is not configured. Set valid Razorpay credentials or ALLOW_TEST_CHECKOUT=true before accepting payments.');
   }
 
   if (isRealRazorpayConfigured()) {
@@ -86,12 +88,12 @@ exports.verifyPayment = asyncHandler(async (req, res) => {
   }
 
   const order = await loadOwnOrder(orderId, req.user._id);
-  if (!isRealRazorpayConfigured() && isProductionRuntime()) {
-    throw new ApiError(503, 'Razorpay is not configured. Set valid Razorpay credentials before verifying payments.');
+  if (!isRealRazorpayConfigured() && !isTestCheckoutAllowed()) {
+    throw new ApiError(503, 'Razorpay is not configured. Set valid Razorpay credentials or ALLOW_TEST_CHECKOUT=true before verifying payments.');
   }
   if (order.paymentStatus === 'Paid') return ok(res, order, 'Payment already confirmed.');
-  if (order.paymentMethod === 'sandbox' && isProductionRuntime()) {
-    throw new ApiError(400, 'Sandbox payments are disabled in production.');
+  if (order.paymentMethod === 'sandbox' && !isTestCheckoutAllowed()) {
+    throw new ApiError(400, 'Sandbox payments are disabled in production unless ALLOW_TEST_CHECKOUT=true is set.');
   }
   if (order.razorpayOrderId !== razorpay_order_id) {
     throw new ApiError(400, 'Payment does not match this order.');
